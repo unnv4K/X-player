@@ -475,7 +475,14 @@ function startRain(){
  [[rl1,rw1],[rl2,rw2]].forEach(([el,wr],k)=>{
   rA[k]=el.animate([{transform:'translate3d(0,'+(-rainH)+'px,0)'},{transform:'translate3d(0,0,0)'}],{duration:rainH/sp[k]*1000,iterations:Infinity,easing:'linear'});
   rA[k].playbackRate=lastRate;
-  if(wt==='snow'){const a=k?28:18;sA[k]=wr.animate([{transform:'translate3d('+(-a)+'px,0,0)'},{transform:'translate3d('+a+'px,0,0)'}],{duration:k?2800:3800,direction:'alternate',iterations:Infinity,easing:'ease-in-out'})}})}
+  if(wt==='snow'){
+   const a=k?28:18,reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+   sA[k]=wr.animate([
+    {transform:'translate3d('+(-a)+'px,0,0) rotate(0deg)'},
+    {transform:'translate3d('+a+'px,0,0) rotate(180deg)'},
+    {transform:'translate3d('+(-a)+'px,0,0) rotate(360deg)'}
+   ],{duration:reduce?180000:(k?22000:16000),iterations:Infinity,easing:'linear'})
+  }})}
 function doRain(){
  const g=window._rg=(window._rg||0)+1;
  const wt=S.weather,snow=wt==='snow',star=wt==='stars',w=innerWidth+(snow?80:0),h=innerHeight,sc=w*h>2e6?.5:1,n=S.rainN;rainH=h;
