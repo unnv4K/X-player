@@ -253,9 +253,10 @@ i[data-i]{display:inline-flex}
 .chip,.sw i{transition:border-color .3s,transform .2s}
 #rain{overflow:hidden;pointer-events:none}
 #rain.snow .rl{left:-40px;width:calc(100% + 80px)}
-#rain.snow .rw{animation:snowFieldSpin 42s linear infinite;transform-origin:50% 50%}
-@keyframes snowFieldSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#rain.snow .rw{animation-duration:180s}}
+#rain.snow .rw{animation:none!important;transform:none!important}
+#rain.snow .rl{background:none!important}
+#rain.snow .flake{position:absolute;display:block;left:0;top:0;color:#fff;line-height:1;text-shadow:0 0 7px #fff9;will-change:transform;user-select:none}
+@media(prefers-reduced-motion:reduce){#rain.snow .flake{animation-duration:180s!important}}
 .rl{position:absolute;left:0;top:0;width:100%;height:200%;background-repeat:repeat-y;background-size:100% 50%;will-change:transform}
 .sep{height:1px;background:var(--ln);margin:16px 0 6px}
 input[type=search]{-webkit-appearance:none;appearance:none}
@@ -471,23 +472,38 @@ function rateNow(){const k=S.weather==='snow'?1.2:S.weather==='stars'?1.5:2.5;re
 function startRain(){
  for(let k=0;k<2;k++){if(rA[k]){rA[k].cancel();rA[k]=null}if(sA[k]){sA[k].cancel();sA[k]=null}}
  if(!S.rain)return;
- const wt=S.weather,sp=wt==='snow'?[26,52]:wt==='stars'?[170,300]:[380,640];lastRate=rateNow();
- [[rl1,rw1],[rl2,rw2]].forEach(([el,wr],k)=>{
+ const wt=S.weather,sp=wt==='stars'?[170,300]:[380,640];lastRate=rateNow();
+ if(wt==='snow'){
+  [rl1,rl2].forEach(layer=>layer.querySelectorAll('.flake').forEach(el=>{
+   const fall=Number(el.dataset.fall)||12000,spin=Number(el.dataset.spin)||9000,drift=Number(el.dataset.drift)||0;
+   el.animate([{transform:'translate3d(0,-40px,0) rotate(0deg)'},{transform:'translate3d('+drift+'px,'+(rainH+40)+'px,0) rotate(360deg)'}],{duration:fall,iterations:Infinity,easing:'linear'});
+   el.style.setProperty('--flake-spin',spin+'ms');
+  }));
+  return;
+ }
+ [[rl1,rw1],[rl2,rw2]].forEach(([el],k)=>{
   rA[k]=el.animate([{transform:'translate3d(0,'+(-rainH)+'px,0)'},{transform:'translate3d(0,0,0)'}],{duration:rainH/sp[k]*1000,iterations:Infinity,easing:'linear'});
   rA[k].playbackRate=lastRate;
-  if(wt==='snow'){
-   const a=k?28:18,reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-   sA[k]=wr.animate([
-    {transform:'translate3d('+(-a)+'px,0,0) rotate(0deg)'},
-    {transform:'translate3d('+a+'px,0,0) rotate(180deg)'},
-    {transform:'translate3d('+(-a)+'px,0,0) rotate(360deg)'}
-   ],{duration:reduce?180000:(k?22000:16000),iterations:Infinity,easing:'linear'})
-  }})}
+ })}
 function doRain(){
  const g=window._rg=(window._rg||0)+1;
  const wt=S.weather,snow=wt==='snow',star=wt==='stars',w=innerWidth+(snow?80:0),h=innerHeight,sc=w*h>2e6?.5:1,n=S.rainN;rainH=h;
  $('#rain').classList.toggle('snow',snow);
  const sn=mixc(acc,'#ffffff',.8);
+ if(snow){
+  [rl1,rl2].forEach((layer,k)=>{
+   layer.style.backgroundImage='none';layer.innerHTML='';
+   const count=Math.max(12,Math.round(n/(k?2.7:2.1)));
+   for(let i=0;i<count;i++){
+    const f=document.createElement('span');f.className='flake';f.textContent='❄';
+    const size=(k?9:6)+Math.random()*(k?13:9),fall=9000+Math.random()*18000,spin=4500+Math.random()*10500,drift=(Math.random()-.5)*150;
+    f.style.left=(Math.random()*100)+'%';f.style.top=(Math.random()*100)+'%';f.style.fontSize=size+'px';f.style.opacity=(.28+Math.random()*.65).toFixed(2);
+    f.dataset.fall=fall;f.dataset.spin=spin;f.dataset.drift=drift;
+    layer.appendChild(f);
+   }
+  });
+  startRain();return;
+ }
  const L=star?[['rl1',1.2,.5,40,45,1.3],['rl2',2,.95,80,70,2.3]]:snow?[['rl1',1.2,2.2,.55],['rl2',2.4,4,.85]]:[['rl1',.9,.28,12,10],['rl2',1.3,.42,22,16]];
  L.forEach(cfg=>{
   const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);const x=c.getContext('2d');x.scale(sc,sc);
