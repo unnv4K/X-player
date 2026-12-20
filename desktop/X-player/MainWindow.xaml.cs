@@ -238,26 +238,27 @@ public partial class MainWindow : Window
             const style = document.createElement('style');
             style.id = 'xplayer-mini-style';
             style.textContent = [
-              "html, body { height:100% !important; min-height:0 !important; overflow:hidden !important; background:transparent !important; }",
-              "body { margin:0 !important; padding:5px !important; background:transparent !important; }",
+              "html,body { height:100% !important; min-height:0 !important; overflow:hidden !important; background:transparent !important; }",
+              "body { margin:0 !important; padding:3px !important; background:transparent !important; }",
               "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:flex !important; align-items:stretch !important; }",
-              ".top, .tabs, #pager { display:none !important; }",
-              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:9px 11px !important; gap:6px !important; border-radius:999px !important; border:1px solid rgba(235,242,246,.48) !important; background:linear-gradient(145deg,rgba(145,155,162,.88),rgba(68,77,83,.88)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 10px 28px rgba(0,0,0,.32) !important; backdrop-filter:blur(28px) saturate(160%) !important; -webkit-backdrop-filter:blur(28px) saturate(160%) !important; animation:none !important; overflow:hidden !important; }",
+              ".top,.tabs,#pager,#fp,#wel,#ov,#wp,#glow,#rain,.ptabs,.fpr,.hint { display:none !important; }",
+              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:100% !important; height:100% !important; min-width:0 !important; margin:0 !important; padding:5px 7px !important; gap:4px !important; border-radius:999px !important; border:1px solid rgba(255,255,255,.72) !important; background:linear-gradient(145deg,rgba(244,247,249,.91),rgba(174,185,192,.84)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(70,80,87,.18),0 8px 22px rgba(0,0,0,.24) !important; backdrop-filter:blur(30px) saturate(175%) !important; -webkit-backdrop-filter:blur(30px) saturate(175%) !important; animation:none !important; overflow:hidden !important; color:#20272b !important; }",
               "#mini[hidden] { display:none !important; }",
               "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
               "#mini #mtrack { width:100% !important; transform:none !important; height:100% !important; }",
-              "#mini .mc:first-child, #mini .mc:last-child { display:none !important; }",
-              "#mini .mc:nth-child(2) { width:100% !important; padding:0 !important; gap:10px !important; }",
-              "#mini .th { width:58px !important; height:58px !important; flex:0 0 58px !important; border-radius:18px !important; }",
+              "#mini .mc:first-child,#mini .mc:last-child { display:none !important; }",
+              "#mini .mc:nth-child(2) { width:100% !important; padding:0 !important; gap:5px !important; }",
+              "#mini .th { width:34px !important; height:34px !important; flex:0 0 34px !important; border-radius:12px !important; }",
               "#mini .nm { min-width:0 !important; }",
-              "#mini .n { color:#f3f5f6 !important; font-size:14px !important; font-weight:650 !important; max-width:190px !important; }",
-              "#mini .ar { color:#aeb7bd !important; font-size:11px !important; }",
-              "#mini button { flex:0 0 33px !important; width:33px !important; height:33px !important; min-width:33px !important; min-height:33px !important; padding:5px !important; border-radius:50% !important; border:1px solid rgba(245,248,250,.24) !important; background:linear-gradient(145deg,rgba(190,199,205,.36),rgba(76,85,91,.58)) !important; color:#f5f7f8 !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.25) !important; }",
-              "#mini #mpp { flex-basis:42px !important; width:42px !important; height:42px !important; min-width:42px !important; min-height:42px !important; background:linear-gradient(145deg,#e1e6e9,#8b969d) !important; color:#15191c !important; border-color:#f4f6f7 !important; }",
-              "#mini button.on { color:#fff !important; border-color:rgba(250,252,253,.82) !important; background:linear-gradient(145deg,#89969e,#4b565d) !important; }",
-              "#mini #mrestore { flex-basis:30px !important;width:30px !important;min-width:30px !important;height:30px !important;min-height:30px !important;font-size:19px !important;font-weight:700 !important;color:#fff !important;background:linear-gradient(145deg,rgba(215,223,228,.48),rgba(78,88,95,.62)) !important; }",
-              "#mini #mp { top:auto !important; bottom:0 !important; left:22px !important; right:22px !important; width:auto !important; height:2px !important; opacity:.72 !important; background:linear-gradient(90deg,#dce3e7,#818d94) !important; border-radius:999px !important; }",
-              "#fp, #wel, #ov, #wp, #glow, #rain { display:none !important; }"
+              "#mini .n { color:#20272b !important; font-size:10px !important; line-height:1.15 !important; font-weight:750 !important; max-width:82px !important; }",
+              "#mini .ar { color:#536068 !important; font-size:8px !important; line-height:1.15 !important; max-width:82px !important; }",
+              "#mini #meq { margin-top:1px !important; transform:scale(.72); transform-origin:left center; }",
+              "#mini #meq i { background:#48555d !important; }",
+              "#mini button { flex:0 0 22px !important; width:22px !important; height:22px !important; min-width:22px !important; min-height:22px !important; padding:2px !important; border-radius:50% !important; border:1px solid rgba(68,80,88,.18) !important; background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(134,148,157,.32)) !important; color:#29343a !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 5px rgba(42,52,59,.12) !important; }",
+              "#mini #mpp { flex-basis:28px !important; width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; background:linear-gradient(145deg,#46545c,#20282d) !important; color:#f5f7f8 !important; border-color:rgba(255,255,255,.76) !important; }",
+              "#mini button.on { color:#172026 !important; border-color:rgba(45,57,65,.72) !important; background:linear-gradient(145deg,#f9fbfc,#aab6bd) !important; box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(70,85,94,.20),0 3px 8px rgba(0,0,0,.14) !important; }",
+              "#mini #mrestore { flex-basis:20px !important;width:20px !important;min-width:20px !important;height:20px !important;min-height:20px !important;font-size:14px !important;font-weight:800 !important;color:#28343a !important; }",
+              "#mini #mp { top:auto !important; bottom:0 !important; left:14px !important; right:14px !important; width:auto !important; height:2px !important; opacity:.8 !important; background:linear-gradient(90deg,#52616a,#dce5e9) !important; border-radius:999px !important; }"
             ].join("\\n");
             document.head.appendChild(style);
             const mini = document.getElementById('mini');
@@ -379,6 +380,7 @@ public partial class MainWindow : Window
                 string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
                 string title = Path.GetFileNameWithoutExtension(path);
                 string artist = "";
+                string album = relative.Contains('/') ? relative[..relative.IndexOf('/')] : "";
                 string cover = "";
                 int duration = 0;
                 bool tagReadOk = true;
@@ -387,6 +389,7 @@ public partial class MainWindow : Window
                     using var file = CreateTagFile(path);
                     if (!string.IsNullOrWhiteSpace(file.Tag.Title)) title = file.Tag.Title;
                     artist = file.Tag.Performers?.FirstOrDefault() ?? "";
+                    if (string.IsNullOrWhiteSpace(album)) album = file.Tag.Album ?? "";
                     var picture = file.Tag.Pictures?.FirstOrDefault();
                     if (picture is not null && picture.Data.Count > 0)
                         cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
@@ -400,7 +403,7 @@ public partial class MainWindow : Window
                     errors.Add(line);
                     await LogAsync("TAG READ FALLBACK (track will still be added): " + path + " | " + ex);
                 }
-                items.Add(new { fileKey = path, path = relative, title, artist, cover, duration, tagReadOk });
+                items.Add(new { fileKey = path, path = relative, title, artist, album, cover, duration, tagReadOk });
             }
         }
         catch (Exception ex)
@@ -669,8 +672,8 @@ public partial class MainWindow : Window
         miniMode = true;
         Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
         await ApplyMiniPresentationAsync();
-        Width = 500; Height = 124; MinWidth = 500; MaxWidth = 500;
-        MinHeight = 124; MaxHeight = 124;
+        Width = 300; Height = 76; MinWidth = 300; MaxWidth = 300;
+        MinHeight = 76; MaxHeight = 76;
         HeaderBar.Visibility = Visibility.Collapsed;
         HeaderRow.Height = new GridLength(0);
         WindowStyle = System.Windows.WindowStyle.None;
@@ -715,7 +718,7 @@ public partial class MainWindow : Window
             int scale = (int)Math.Max(1, dpi / 96.0);
             int width = Math.Max(1, rect.Right - rect.Left);
             int height = Math.Max(1, rect.Bottom - rect.Top);
-            IntPtr region = CreateRoundRectRgn(0, 0, width + 1, height + 1, 108 * scale, 108 * scale);
+            IntPtr region = CreateRoundRectRgn(0, 0, width + 1, height + 1, 72 * scale, 72 * scale);
             if (SetWindowRgn(handle, region, true) == 0) DeleteObject(region);
         }
         catch (Exception ex) { _ = LogAsync("MINI REGION ERROR: " + ex.Message); }
