@@ -179,13 +179,23 @@ public partial class MainWindow : Window
             style.id = 'xplayer-mini-style';
             style.textContent = [
               "html, body { height:100% !important; min-height:0 !important; overflow:hidden !important; background:transparent !important; }",
-              "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:block !important; }",
+              "body { margin:0 !important; padding:5px !important; background:transparent !important; }",
+              "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:flex !important; align-items:stretch !important; }",
               ".top, .tabs, #pager { display:none !important; }",
-              "#mini { display:flex !important; position:relative !important; inset:auto !important; width:100% !important; height:100% !important; margin:0 !important; padding:6px 8px !important; border-radius:12px !important; border:1px solid #53627a !important; background:#141c29 !important; animation:none !important; }",
+              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:10px 13px !important; gap:7px !important; border-radius:999px !important; border:1px solid rgba(226,234,240,.42) !important; background:linear-gradient(145deg,rgba(74,81,87,.96),rgba(25,29,33,.98)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.42) !important; backdrop-filter:blur(24px) saturate(145%) !important; -webkit-backdrop-filter:blur(24px) saturate(145%) !important; animation:none !important; overflow:hidden !important; }",
               "#mini[hidden] { display:none !important; }",
-              "#mini #mview { min-width:0 !important; }",
-              "#mini .th { width:46px !important; height:46px !important; }",
-              "#mini button { min-width:38px; min-height:38px; }",
+              "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
+              "#mini #mtrack { width:100% !important; transform:none !important; height:100% !important; }",
+              "#mini .mc:first-child, #mini .mc:last-child { display:none !important; }",
+              "#mini .mc:nth-child(2) { width:100% !important; padding:0 !important; gap:10px !important; }",
+              "#mini .th { width:58px !important; height:58px !important; flex:0 0 58px !important; border-radius:18px !important; }",
+              "#mini .nm { min-width:0 !important; }",
+              "#mini .n { color:#f3f5f6 !important; font-size:14px !important; font-weight:650 !important; max-width:190px !important; }",
+              "#mini .ar { color:#aeb7bd !important; font-size:11px !important; }",
+              "#mini button { flex:0 0 34px !important; width:34px !important; height:34px !important; min-width:34px !important; min-height:34px !important; padding:6px !important; border-radius:50% !important; border:1px solid rgba(230,236,240,.13) !important; background:linear-gradient(145deg,rgba(120,130,137,.32),rgba(30,34,37,.62)) !important; color:#e7ecef !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.13) !important; }",
+              "#mini #mpp { flex-basis:42px !important; width:42px !important; height:42px !important; min-width:42px !important; min-height:42px !important; background:linear-gradient(145deg,#e1e6e9,#8b969d) !important; color:#15191c !important; border-color:#f4f6f7 !important; }",
+              "#mini button.on { color:#fff !important; border-color:rgba(235,242,246,.6) !important; background:linear-gradient(145deg,#68747c,#30373c) !important; }",
+              "#mini #mp { top:auto !important; bottom:0 !important; left:22px !important; right:22px !important; width:auto !important; height:2px !important; opacity:.72 !important; background:linear-gradient(90deg,#dce3e7,#818d94) !important; border-radius:999px !important; }",
               "#fp, #wel, #ov, #wp, #glow, #rain { display:none !important; }"
             ].join("\\n");
             document.head.appendChild(style);
@@ -595,11 +605,18 @@ public partial class MainWindow : Window
         normalHeight = Height;
         miniMode = true;
         await ApplyMiniPresentationAsync();
-        Width = 470; Height = 176; MinWidth = 470; MaxWidth = 470;
-        MinHeight = 176; MaxHeight = 176;
+        Width = 500; Height = 124; MinWidth = 500; MaxWidth = 500;
+        MinHeight = 124; MaxHeight = 124;
+        HeaderBar.Visibility = Visibility.Collapsed;
+        HeaderRow.Height = new GridLength(0);
+        WindowStyle = WindowStyle.None;
+        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(17, 19, 21));
         ResizeMode = ResizeMode.NoResize; Topmost = true;
+        Left = SystemParameters.WorkArea.Right - Width - 18;
+        Top = SystemParameters.WorkArea.Bottom - Height - 18;
         FolderButton.Visibility = Visibility.Collapsed;
         MiniButton.Content = "ВЕРНУТЬ ПЛЕЕР";
+        ApplyRoundedMiniRegion();
     }
 
     private async Task ExitMiniModeAsync()
@@ -608,6 +625,11 @@ public partial class MainWindow : Window
         miniMode = false;
         await RemoveMiniPresentationAsync();
         Topmost = false; ResizeMode = ResizeMode.CanResize;
+        ResetWindowRegion();
+        WindowStyle = WindowStyle.SingleBorderWindow;
+        HeaderBar.Visibility = Visibility.Visible;
+        HeaderRow.Height = new GridLength(42);
+        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(11, 15, 22));
         MinWidth = 900; MinHeight = 650;
         MaxWidth = double.PositiveInfinity; MaxHeight = double.PositiveInfinity;
         Width = normalWidth > 0 ? normalWidth : 1240;
@@ -615,6 +637,47 @@ public partial class MainWindow : Window
         FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
     }
+
+    private void ApplyRoundedMiniRegion()
+    {
+        try
+        {
+            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (handle == IntPtr.Zero) return;
+            GetWindowRect(handle, out var rect);
+            uint dpi = GetDpiForWindow(handle);
+            int scale = (int)Math.Max(1, dpi / 96.0);
+            int width = Math.Max(1, rect.Right - rect.Left);
+            int height = Math.Max(1, rect.Bottom - rect.Top);
+            IntPtr region = CreateRoundRectRgn(0, 0, width + 1, height + 1, 108 * scale, 108 * scale);
+            if (SetWindowRgn(handle, region, true) == 0) DeleteObject(region);
+        }
+        catch (Exception ex) { _ = LogAsync("MINI REGION ERROR: " + ex.Message); }
+    }
+
+    private void ResetWindowRegion()
+    {
+        try
+        {
+            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (handle != IntPtr.Zero) SetWindowRgn(handle, IntPtr.Zero, true);
+        }
+        catch { }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool redraw);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr hObject);
 
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
