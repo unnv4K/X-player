@@ -169,6 +169,18 @@ i[data-i]{display:inline-flex}
 .fpt{margin-bottom:0}
 
 #mini{position:relative;overflow:hidden}
+#mini #mfav{display:none!important}
+#mini #meq{display:flex;align-items:center;gap:2px;height:15px;width:28px;flex:none;margin-top:3px}
+#mini #meq i{display:block;width:3px;height:4px;border-radius:4px;background:#59656c;opacity:.72;transform-origin:center bottom}
+#mini.playing #meq i{animation:miniEq .72s ease-in-out infinite alternate}
+#mini.playing #meq i:nth-child(2){animation-delay:-.42s}
+#mini.playing #meq i:nth-child(3){animation-delay:-.18s}
+#mini.playing #meq i:nth-child(4){animation-delay:-.55s}
+#mini.playing #meq i:nth-child(5){animation-delay:-.31s}
+@keyframes miniEq{from{height:3px}to{height:14px}}
+#mini #mprev,#mini #mshuf,#mini #mnx,#mini #mrep,#mini #mrestore{flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;padding:2px!important}
+#mini #mpp{flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
+
 #mp{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:0 3px 3px 0;pointer-events:none;transition:width .35s linear}
 .note{color:var(--mu);font-size:12.5px;line-height:1.4;margin:8px 0 0}
 #bx .imp{display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;margin-top:8px;padding:12px;border:1px solid var(--ln);border-radius:14px;background:var(--card);cursor:pointer}
@@ -376,7 +388,7 @@ html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
 <section class="pg" id="pgS"><div class="sr" id="qw"><i data-i="search"></i><input id="q" type="search" placeholder="Поиск по названию…"><button class="sx" type="button" tabindex="-1" hidden data-i="close"></button></div><div id="head1"></div><div class="cr"><div id="cnt"></div><button id="sortb"><i data-i="sort"></i><span id="sortl"></span></button></div><div id="list" class="lst"></div></section>
 <section class="pg" id="pgP"><div class="bar"><input id="file" type="file" accept="audio/*" multiple hidden><button id="newpl" hidden><i data-i="plus"></i> Плейлист</button></div><div class="sr" id="qw2"><i data-i="search"></i><input id="q2" type="search" placeholder="Поиск по названию…"><button class="sx" type="button" tabindex="-1" hidden data-i="close"></button></div><div id="head"></div><div id="cnt2"></div><div id="list2" class="lst"></div></section>
 </div></div>
-  <div id="mini" hidden><div id="mview"><div id="mtrack"><div class="mc"><div class="th" id="mcov0"></div><div class="nm"><div class="n" id="mt0"></div><div class="ar" id="ma0"></div></div></div><div class="mc"><div class="th" id="mcov"></div><div class="nm"><div class="n" id="mt"></div><div class="ar" id="ma"></div></div></div><div class="mc"><div class="th" id="mcov2"></div><div class="nm"><div class="n" id="mt2"></div><div class="ar" id="ma2"></div></div></div></div></div><button id="mfav" data-i="heart" title="В избранное"></button><button id="mshuf" data-i="shuffle" title="Перемешивание"></button><button id="mpp" data-i="play" title="Пауза / воспроизведение"></button><button id="mnx" data-i="next" title="Следующий трек"></button><button id="mrep" data-i="repeat" title="Повтор"></button><button id="mrestore" title="Вернуть полный плеер">↗</button><div id="mp"></div></div>
+  <div id="mini" hidden><div id="mview"><div id="mtrack"><div class="mc"><div class="th" id="mcov0"></div><div class="nm"><div class="n" id="mt0"></div><div class="ar" id="ma0"></div></div></div><div class="mc"><div class="th" id="mcov"></div><div class="nm"><div class="n" id="mt"></div><div class="ar" id="ma"></div><span id="meq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class="mc"><div class="th" id="mcov2"></div><div class="nm"><div class="n" id="mt2"></div><div class="ar" id="ma2"></div></div></div></div></div><button id="mfav" data-i="heart" title="В избранное"></button><button id="mprev" data-i="prev" title="Предыдущий трек"></button><button id="mshuf" data-i="shuffle" title="Перемешивание"></button><button id="mpp" data-i="play" title="Пауза / воспроизведение"></button><button id="mnx" data-i="next" title="Следующий трек"></button><button id="mrep" data-i="repeat" title="Повтор"></button><button id="mrestore" title="Вернуть полный плеер">↗</button><div id="mp"></div></div>
 </div>
 <audio id="au" preload="auto"></audio><audio id="au2" preload="auto"></audio>
 <div id="fp" hidden><div class="fpin">
@@ -691,8 +703,8 @@ async function resumePlay(why){
   try{au.load()}catch(_){}}}
 function toggle(){if(!curT){const l=curList().length?curList():tracks;if(l.length)play(l[0],l.slice());return}if(au.paused)resumePlay();else{wantPlay=false;au.pause()}}
 $('#pp').onclick=toggle;$('#next').onclick=()=>next(false);$('#prev').onclick=prev;
-au.onplay=()=>{dbg('play-ev '+dstate());bg(true);$('#pp').innerHTML=$('#mpp').innerHTML=ic('pause');if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing'};
-au.onpause=()=>{dbg('pause-ev '+dstate());if(xo.on){if(au.ended)return;cancelMix()}bgu();$('#pp').innerHTML=$('#mpp').innerHTML=ic('play');if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused'};
+au.onplay=()=>{dbg('play-ev '+dstate());bg(true);$('#mini').classList.add('playing');$('#pp').innerHTML=$('#mpp').innerHTML=ic('pause');if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing'};
+au.onpause=()=>{dbg('pause-ev '+dstate());$('#mini').classList.remove('playing');if(xo.on){if(au.ended)return;cancelMix()}bgu();$('#pp').innerHTML=$('#mpp').innerHTML=ic('play');if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused'};
 au.onended=()=>{if(xo.on)finishMix();else if(!switching)next(true)};au.onseeked=bgu;au.onratechange=()=>bgu();au.ondurationchange=()=>bgu();
 au.onloadedmetadata=()=>{bgu();$('#du').textContent=fmt(au.duration);const t=curT;if(t&&t.dev&&!t._fb&&au.duration&&(!au.seekable.length||au.seekable.end(au.seekable.length-1)<au.duration-1))fb(t)};
 au.ontimeupdate=()=>{mixCheck();fx();lyrSync();if(!uiHold)$('#mp').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';if(S.resume&&curT&&Date.now()-lastSv>2000){lastSv=Date.now();LS.s('last',JSON.stringify({id:curT.id,pos:au.currentTime}))}if(!uiHold)$('#cu').textContent=fmt(au.currentTime);if(!drag&&!uiHold&&au.duration)$('#seek').value=au.currentTime/au.duration*1000};
@@ -1365,7 +1377,7 @@ function rowEl(t,list,pid){
  d._t=t;thumb(d.querySelector('.th'),t);d.querySelector('.n').textContent=t.name;
  {const ar=d.querySelector('.ar');ar.innerHTML='<span class="a1"></span><span class="a2"></span>';ar.firstChild.textContent=t.artist||'Неизвестный исполнитель';ar.lastChild.textContent=(pid==='top'?'▶ '+t.plays+(t.added?' · ':''):'')+(t.added?fdate(t.added):'')}
  const f=d.querySelector('.f');f.innerHTML=ic(t.fav?'heartf':'heart');f.classList.toggle('y',!!t.fav);
- d.onclick=()=>play(t,list);
+ d.onclick=()=>{play(t,list);setFp(true)};
  d.querySelector('.th').title='Открыть редактор трека';d.querySelector('.th').onclick=e=>{e.stopPropagation();editT(t)};
  f.onclick=e=>{e.stopPropagation();t.fav=!t.fav;saveT(t);f.innerHTML=ic(t.fav?'heartf':'heart');f.classList.toggle('y',!!t.fav);if(t===curT)favUi();if(pid==='S'){if(!openId||openId==='fav')renderP()}else if(pid==='fav')renderP();bgu()};
  d.querySelector('.m').onclick=e=>{e.stopPropagation();const p=pls.find(x=>x.id===pid);
@@ -1400,7 +1412,7 @@ function setFp(v){const f=$('#fp');wake(v);busy(820);
  m.onpointerup=end;m.onpointercancel=end;m.onclick=()=>{if(!mv)setFp(true)}}
 $('#fpc').onclick=()=>setFp(false);
 $('#fp .np').onclick=()=>{if(curT)editT(curT)};
-$('#mpp').onclick=e=>{e.stopPropagation();toggle()};$('#mnx').onclick=e=>{e.stopPropagation();next(false)};
+$('#mpp').onclick=e=>{e.stopPropagation();toggle()};$('#mprev').onclick=e=>{e.stopPropagation();prev()};$('#mnx').onclick=e=>{e.stopPropagation();next(false)};
 {const pg=$('#pager'),tr=$('#track'),tb=document.querySelector('.tabs');
  let x0=0,y0=0,dx=0,lx=0,lt=0,vx=0,lock='',ok=false,raf=0,off=0,b0=0,frozen=false;
  const W=()=>pg.offsetWidth||innerWidth;
@@ -1856,12 +1868,12 @@ async function importFolderIndex(data){
     if(item.tagReadOk!==false){
     t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
    }
-    t.folderRoot=root;t.folderManaged=true;t.musicPath=item.path;t.blob=blob;
+    t.folderRoot=root;t.folderManaged=true;t.musicPath=item.path;t.rel=item.path;t.album=item.album||t.album||'';t.blob=blob;
     await saveT(t);updated++;
    }else{
     t={name:item.title||item.path,artist:item.artist||'',cover:item.cover||'',blob,
       fav:false,plays:0,added:Math.floor(Date.now()/1000),fileKey:item.fileKey,
-      musicPath:item.path,folderRoot:root,folderManaged:true};
+      musicPath:item.path,rel:item.path,album:item.album||'',folderRoot:root,folderManaged:true};
     t.id=await rq(st('readwrite').add(t));tracks.push(t);added++;
    }
   }catch(err){failed++;const detail=(err?.stack||err?.message||String(err));dbg('MEDIA FETCH ERROR',item.path,detail);importErrors.push(String(item.path)+': '+detail);}
