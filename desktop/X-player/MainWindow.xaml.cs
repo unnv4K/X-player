@@ -667,6 +667,7 @@ public partial class MainWindow : Window
         normalLeft = Left;
         normalTop = Top;
         miniMode = true;
+        Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
         await ApplyMiniPresentationAsync();
         Width = 500; Height = 124; MinWidth = 500; MaxWidth = 500;
         MinHeight = 124; MaxHeight = 124;
@@ -686,6 +687,7 @@ public partial class MainWindow : Window
     {
         if (!miniMode) return;
         miniMode = false;
+        Browser.DefaultBackgroundColor = System.Drawing.Color.FromArgb(11, 7, 20);
         await RemoveMiniPresentationAsync();
         Topmost = false; ResizeMode = ResizeMode.CanResize;
         ResetWindowRegion();
