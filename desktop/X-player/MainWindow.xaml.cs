@@ -42,7 +42,7 @@ public partial class MainWindow : Window
             core.Settings.IsStatusBarEnabled = false;
             core.WebMessageReceived += Core_WebMessageReceived;
             core.NavigationCompleted += Core_NavigationCompleted;
-            core.AddWebResourceRequestedFilter("https://xplayer.local/music/*",
+            core.AddWebResourceRequestedFilter("https://xplayer.local/*",
                 CoreWebView2WebResourceContext.All);
             core.WebResourceRequested += Core_WebResourceRequested;
             core.SetVirtualHostNameToFolderMapping(
@@ -279,7 +279,7 @@ public partial class MainWindow : Window
                 bool tagReadOk = true;
                 try
                 {
-                    using var file = TagLib.File.Create(path);
+                    using var file = CreateTagFile(path);
                     if (!string.IsNullOrWhiteSpace(file.Tag.Title)) title = file.Tag.Title;
                     artist = file.Tag.Performers?.FirstOrDefault() ?? "";
                     var picture = file.Tag.Pictures?.FirstOrDefault();
@@ -327,6 +327,29 @@ public partial class MainWindow : Window
         }
     }
 
+    private static TagLib.File CreateTagFile(string path)
+    {
+        // Some downloads are MP3 streams saved with an .m4a suffix. Their ID3
+        // header is misread as an MP4 atom by TagLib's extension-based parser.
+        using var probe = File.OpenRead(path);
+        Span<byte> signature = stackalloc byte[3];
+        int read = probe.Read(signature);
+        if (read == 3 && signature.SequenceEqual("ID3"u8))
+            return TagLib.File.Create(path, "audio/mpeg");
+        return TagLib.File.Create(path);
+    }
+
+    private static bool HasId3Header(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            Span<byte> signature = stackalloc byte[3];
+            return stream.Read(signature) == 3 && signature.SequenceEqual("ID3"u8);
+        }
+        catch { return false; }
+    }
+
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
         _ = LogAsync($"MEDIA REQUEST RECEIVED: {e.Request.Uri}; root={musicRoot ?? "<null>"}");
@@ -352,7 +375,7 @@ public partial class MainWindow : Window
                     null, 404, "Not Found", "Content-Type: text/plain");
                 return;
             }
-            string mime = Path.GetExtension(full).ToLowerInvariant() switch
+            string mime = HasId3Header(full) ? "audio/mpeg" : Path.GetExtension(full).ToLowerInvariant() switch
             {
                 ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" or ".m4b" => "audio/mp4",
                 ".aac" => "audio/aac", ".ogg" or ".oga" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
@@ -379,7 +402,7 @@ public partial class MainWindow : Window
         if (relativeCheck == ".." || relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeCheck) || !File.Exists(full))
             throw new FileNotFoundException("Исходный аудиофайл не найден.");
 
-        using var file = TagLib.File.Create(full);
+        using var file = CreateTagFile(full);
         file.Tag.Title = title;
         file.Tag.Performers = string.IsNullOrWhiteSpace(artist) ? Array.Empty<string>() : [artist];
         if (!string.IsNullOrWhiteSpace(cover) && cover.StartsWith("data:", StringComparison.Ordinal))
