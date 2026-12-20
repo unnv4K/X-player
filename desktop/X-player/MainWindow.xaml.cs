@@ -262,7 +262,7 @@ public partial class MainWindow : Window
         var items = new List<object>();
         var errors = new List<string>();
         string[] extensions = [".mp3", ".flac", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
-        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
         int candidates = 0;
         bool scanComplete = true;
         try
