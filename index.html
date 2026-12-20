@@ -398,7 +398,7 @@ html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
     <div class="np"><div class="trow"><button id="padd" data-i="listplus"></button><div class="tt"><p id="title">Выбери трек</p><p id="sub"></p><p class="hint"><i data-i="edit"></i> нажми, чтобы изменить</p></div><button id="fav" data-i="heart"></button></div></div>
     <canvas id="vis"></canvas>
     <div class="tm"><span id="cu">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="du">0:00</span></div>
-    <div class="ctl"><button id="shuf" data-i="shuffle"></button><button id="prev" data-i="prev"></button><button id="sbk"></button><button id="pp" class="big" data-i="play"></button><button id="sfw"></button><button id="next" data-i="next"></button><button id="rep" data-i="repeat"></button></div>
+    <div class="ctl"><button id="shuf" data-i="shuffle"></button><button id="prev" data-i="prev" title="Предыдущий трек" aria-label="Предыдущий трек"></button><button id="sbk"></button><button id="pp" class="big" data-i="play"></button><button id="sfw"></button><button id="next" data-i="next"></button><button id="rep" data-i="repeat"></button></div>
     <div class="tm"><span data-i="volume" style="display:flex"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="1"></div>
   </div>
 </div></div>
@@ -715,7 +715,7 @@ sk.onpointerdown=sStart;sk.oninput=()=>{sStart();if(au.duration)$('#cu').textCon
 sk.onchange=sEnd;sk.onpointerup=sEnd;sk.onpointercancel=sEnd;
 $('#vol').oninput=e=>{vol=+e.target.value;au.volume=au2.volume=vol;LS.s('vol',vol)};
 function syncPlaybackModes(){
- for(const id of ['shuf','mshuf']){const b=$('#'+id);if(b){b.classList.toggle('on',shuf);b.dataset.mode=shuf?'on':'off';b.title=shuf?'Перемешивание включено':'Перемешивание выключено';b.setAttribute('aria-pressed',String(shuf))}}
+ for(const id of ['shuf','mshuf']){const b=$('#'+id);if(b){b.classList.toggle('on',shuf);b.dataset.mode=shuf?'mix':'off';b.title=shuf?'Перемешивание включено':'Перемешивание выключено';b.setAttribute('aria-pressed',String(shuf))}}
  for(const id of ['rep','mrep']){const b=$('#'+id);if(!b)continue;b.innerHTML=ic(rep===2?'repeat1':'repeat');b.classList.toggle('on',rep>0);b.dataset.mode=rep===2?'one':rep===1?'all':'off';b.title=rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор трека';b.setAttribute('aria-pressed',String(rep>0))}
 }
 function toggleShuffle(){shuf=!shuf;syncPlaybackModes();toast(shuf?'Перемешивание включено':'Перемешивание выключено')}
