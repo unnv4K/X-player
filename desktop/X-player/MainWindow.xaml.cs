@@ -638,8 +638,7 @@ public partial class MainWindow : Window
         MaxWidth = double.PositiveInfinity; MaxHeight = double.PositiveInfinity;
         Width = normalWidth > 0 ? normalWidth : 1240;
         Height = normalHeight > 0 ? normalHeight : 800;
-        if (!double.IsNaN(normalLeft) && normalLeft != 0) Left = normalLeft;
-        if (!double.IsNaN(normalTop) && normalTop != 0) Top = normalTop;
+        if (normalWidth > 0) { Left = normalLeft; Top = normalTop; }
         FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
     }
