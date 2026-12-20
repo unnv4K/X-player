@@ -449,7 +449,11 @@ const LS={g:k=>{try{return localStorage.getItem(k)}catch(_){return null}},s:(k,v
 const rq=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
 const st=m=>db.transaction('t',m).objectStore('t');
 const dbgL=[];try{dbgL.push(...JSON.parse(LS.g('dbg')||'[]'))}catch(_){}
-function dbg(){}
+function dbg(...parts){
+ const message=parts.map(v=>typeof v==='string'?v:(v&&v.message)||String(v)).join(' ');
+ try{console.debug('[X-player]',message)}catch(_){}
+ try{window.chrome?.webview?.postMessage({type:'js-log',message})}catch(_){}
+}
 const dstate=()=>'hid='+(document.hidden?1:0)+' ac='+(ac?ac.state:'-')+' paused='+(au.paused?1:0)+' rs='+au.readyState+' ns='+au.networkState+(au.error?' err='+au.error.code:'');
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 
@@ -601,7 +605,11 @@ async function play(t,list,fq){
  if(t.blob){url=URL.createObjectURL(t.blob);au.src=url}else au.src=Capacitor.convertFileSrc(t.uri);
  initAudio();duck=document.hidden?1:0;fx();
  if(pendSeek){try{au.currentTime=Math.max(0,pendSeek)}catch(_){}pendSeek=0}
- try{if(ac)await ac.resume();await au.play()}catch(_){}
+ try{if(ac)await ac.resume();await au.play()}catch(e){
+  switching=false;uiHold=false;dbg('PLAY FAILED '+(e?.name||'Error')+': '+(e?.message||e));
+  toast('Не удалось воспроизвести трек: '+(e?.message||'формат может не поддерживаться'));
+  return;
+ }
  if(!ok())return;
  if(pendSeek){try{au.currentTime=Math.max(0,au.currentTime+pendSeek)}catch(_){}pendSeek=0}
  switching=false;uiHold=false;lyrSync(true);
@@ -1808,7 +1816,9 @@ async function importFolderIndex(data){
    if(!response.ok)throw new Error('HTTP '+response.status);
    const blob=await response.blob();
    if(t){
+    if(item.tagReadOk!==false){
     t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
+   }
     t.folderRoot=root;t.folderManaged=true;t.musicPath=item.path;t.blob=blob;
     await saveT(t);updated++;
    }else{
@@ -1821,7 +1831,8 @@ async function importFolderIndex(data){
  }
  if(importErrors.length&&window.chrome?.webview)window.chrome.webview.postMessage({type:'scan-report',message:importErrors.join(' || ')});
  render();
- if(!curT&&tracks.length){const first=tracks.find(t=>t.folderManaged&&t.folderRoot===root);if(first)play(first,tracks.filter(t=>!t.hidden&&!t.short))}
+ const playable=tracks.filter(t=>!t.hidden&&!t.short);
+ if(!curT&&playable.length){const first=playable.find(t=>t.folderManaged&&t.folderRoot===root)||playable[0];play(first,playable)}
  const scanErrors=Array.isArray(data.scanErrors)?data.scanErrors:[];
  const totalErrors=failed+scanErrors.length;
  toast('Добавлено: '+added+', обновлено: '+updated+(totalErrors?', ошибок: '+totalErrors:''));
