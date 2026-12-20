@@ -1121,7 +1121,16 @@ function editT(t){let cov=t.cover||'';
    c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,600,600);
    cov=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);thumb(ec,{cover:cov})};
   im.src=URL.createObjectURL(f)};
- bx.querySelector('.pr').onclick=()=>{t.name=et.value.trim()||t.name;t.artist=ea.value.trim();if(cov!==(t.cover||''))t.cq=9;t.cover=cov;saveT(t);closeM();if(t===curT)info();render()};
+ bx.querySelector('.pr').onclick=async()=>{
+  const nextName=et.value.trim()||t.name,nextArtist=ea.value.trim();
+  try{
+   if(t.fileKey)await writeFileTags(t,nextName,nextArtist,cov);
+   t.name=nextName;t.artist=nextArtist;
+   if(cov!==(t.cover||''))t.cq=9;t.cover=cov;
+   await saveT(t);closeM();if(t===curT)info();render();
+   toast(t.fileKey?'Теги и обложка записаны в файл':'Изменения сохранены в библиотеке');
+  }catch(err){toast('Не удалось записать теги: '+(err.message||err))}
+ };
  bx.querySelector('.gh').onclick=closeM;ovl.hidden=false}
 function addTo(t){sheet('В плейлист',[
  ...pls.map(p=>[p.name,()=>{if(!p.ids.includes(t.id))p.ids.push(t.id);savePl();render()},p.ids.includes(t.id)?'check':'list']),
@@ -1601,6 +1610,56 @@ new MutationObserver(rs=>{for(const r of rs){if(r.type==='childList')r.addedNode
  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
 function setLang(l){S.lang=l;saveS();document.documentElement.lang=l;trNode(document.body);render();bgu()}
 document.documentElement.lang=S.lang;if(S.lang==='en')trNode(document.body);
+
+const tagRequests=new Map();let tagRequestId=0;
+function writeFileTags(t,title,artist,cover){
+ return new Promise((resolve,reject)=>{
+  if(!window.chrome?.webview) return reject(new Error('Нет связи с Windows'));
+  const id=String(++tagRequestId);tagRequests.set(id,{resolve,reject});
+  window.chrome.webview.postMessage({type:'write-tags',id,fileKey:t.fileKey,title,artist,cover});
+  setTimeout(()=>{const p=tagRequests.get(id);if(p){tagRequests.delete(id);p.reject(new Error('Истекло время ожидания Windows'))}},15000);
+ })}
+async function importFolderIndex(data){
+ const root=data.root||'',items=Array.isArray(data.items)?data.items:[];
+ toast('Сканирование папки: '+items.length+' файлов');
+ if(!root)return;
+ const stale=tracks.filter(t=>t.folderManaged&&t.folderRoot!==root);
+ for(const t of stale){try{await rq(st('readwrite').delete(t.id))}catch(_){}}
+ tracks=tracks.filter(t=>!stale.includes(t));
+ let added=0,updated=0,failed=0;
+ for(const item of items){
+  try{
+   let t=tracks.find(x=>x.fileKey===item.fileKey);
+   const url='/music/'+String(item.path).split('/').map(encodeURIComponent).join('/');
+   const response=await fetch(url);
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const blob=await response.blob();
+   if(t){
+    t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
+    t.folderRoot=root;t.folderManaged=true;t.musicPath=item.path;t.blob=blob;
+    await saveT(t);updated++;
+   }else{
+    t={name:item.title||item.path,artist:item.artist||'',cover:item.cover||'',blob,
+      fav:false,plays:0,added:Math.floor(Date.now()/1000),fileKey:item.fileKey,
+      musicPath:item.path,folderRoot:root,folderManaged:true};
+    t.id=await rq(st('readwrite').add(t));tracks.push(t);added++;
+   }
+  }catch(err){failed++}
+ }
+ render();
+ if(!curT&&tracks.length){const first=tracks.find(t=>t.folderManaged&&t.folderRoot===root);if(first)play(first,tracks.filter(t=>!t.hidden&&!t.short))}
+ toast('Добавлено: '+added+', обновлено: '+updated+(failed?', ошибок: '+failed:''));
+}
+if(window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>{
+ const d=e.data||{};
+ if(d.type==='folder-index')importFolderIndex(d).catch(err=>toast('Ошибка папки: '+err.message));
+ if(d.type==='tag-result'){
+  const p=tagRequests.get(String(d.id));if(!p)return;tagRequests.delete(String(d.id));
+  if(d.ok)p.resolve();else p.reject(new Error(d.error||'Ошибка записи'));
+ }
+});
+window.xplayerPickFolder=()=>window.chrome?.webview?.postMessage({type:'pick-folder'});
+
 {const sk2=$('#seek'),fpE=$('#fp');(function f(){requestAnimationFrame(f);if(fpE.hidden||document.hidden||drag||uiHold||switching||au.paused||!au.duration)return;sk2.value=au.currentTime/au.duration*1000})()}
 (async()=>{
  vol=parseFloat(LS.g('vol')||1);$('#vol').value=vol;au.volume=au2.volume=vol;
