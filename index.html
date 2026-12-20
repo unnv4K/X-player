@@ -476,8 +476,9 @@ function startRain(){
  if(wt==='snow'){
   [rl1,rl2].forEach(layer=>layer.querySelectorAll('.flake').forEach(el=>{
    const fall=Number(el.dataset.fall)||12000,drift=Number(el.dataset.drift)||0,flake=el.firstElementChild;
-   el.animate([{transform:'translate3d(0,-40px,0)'},{transform:'translate3d('+drift+'px,'+(rainH+40)+'px,0)'}],{duration:fall,iterations:Infinity,easing:'linear'});
-   flake.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:Number(el.dataset.spin)||9000,iterations:Infinity,easing:'linear'});
+   el._fallAnim=el.animate([{transform:'translate3d(0,-40px,0)'},{transform:'translate3d('+drift+'px,'+(rainH+40)+'px,0)'}],{duration:fall,iterations:Infinity,easing:'linear'});
+   el._fallAnim.playbackRate=lastRate;
+   el._spinAnim=flake.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:Number(el.dataset.spin)||9000,iterations:Infinity,easing:'linear'});
   }));
   return;
  }
@@ -489,6 +490,7 @@ function doRain(){
  const g=window._rg=(window._rg||0)+1;
  const wt=S.weather,snow=wt==='snow',star=wt==='stars',w=innerWidth+(snow?80:0),h=innerHeight,sc=w*h>2e6?.5:1,n=S.rainN;rainH=h;
  $('#rain').classList.toggle('snow',snow);
+ if(!snow)[rl1,rl2].forEach(layer=>{layer.querySelectorAll('.flake').forEach(el=>{el._fallAnim?.cancel();el._spinAnim?.cancel()});layer.innerHTML='';layer.style.backgroundImage='none'});
  const sn=mixc(acc,'#ffffff',.8);
  if(snow){
   [rl1,rl2].forEach((layer,k)=>{
@@ -533,7 +535,7 @@ function loop(ts){
  requestAnimationFrame(loop);
  if(document.hidden)return;
  const eco=S.eco;
- if(S.rain&&ts-lastR>=(eco?250:100)){lastR=ts;const r=rateNow();if(Math.abs(r-lastRate)>.03){lastRate=r;rA.forEach(a=>{if(a)a.playbackRate=r})}}
+ if(S.rain&&ts-lastR>=(eco?250:100)){lastR=ts;const r=rateNow();if(Math.abs(r-lastRate)>.03){lastRate=r;rA.forEach(a=>{if(a)a.playbackRate=r});if(S.weather==='snow')document.querySelectorAll('#rain .flake').forEach(el=>{if(el._fallAnim)el._fallAnim.playbackRate=r})}}
  if(ts<window._busyUntil||ts-lastF<(eco?50:33))return;lastF=ts;
  fx();
  if(!$('#fp').hidden&&S.vis&&vc.height<16)sizeVis();
@@ -543,6 +545,7 @@ function loop(ts){
  lvCur=lvCur*.7+lv*.3;
  if(fpv){
   vx.clearRect(0,0,vc.width,vc.height);
+  const liveAccent=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||acc;if(liveAccent!==acc){acc=liveAccent;const n=parseInt(acc.slice(1),16);if(Number.isFinite(n))rgb=[n>>16,n>>8&255,n&255]}
   const g=vx.createLinearGradient(0,vc.height,0,0);g.addColorStop(0,'rgba('+rgb+',.25)');g.addColorStop(1,acc);vx.fillStyle=g;
   const M=28,bw=vc.width/(M*2),cx=vc.width/2,cy=vc.height/2;
   if(pl){for(let i=0;i<M;i++){const h=Math.max(4,fd[i]/255*vc.height*.95);vx.fillRect(cx+i*bw+1.5,cy-h/2,bw-3,h);vx.fillRect(cx-(i+1)*bw+1.5,cy-h/2,bw-3,h)}}
@@ -699,8 +702,8 @@ sk.onpointerdown=sStart;sk.oninput=()=>{sStart();if(au.duration)$('#cu').textCon
 sk.onchange=sEnd;sk.onpointerup=sEnd;sk.onpointercancel=sEnd;
 $('#vol').oninput=e=>{vol=+e.target.value;au.volume=au2.volume=vol;LS.s('vol',vol)};
 function syncPlaybackModes(){
- for(const id of ['shuf','mshuf']){const b=$('#'+id);if(b)b.classList.toggle('on',shuf)}
- for(const id of ['rep','mrep']){const b=$('#'+id);if(!b)continue;b.innerHTML=ic(rep===2?'repeat1':'repeat');b.classList.toggle('on',rep>0);b.title=rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор трека'}
+ for(const id of ['shuf','mshuf']){const b=$('#'+id);if(b){b.classList.toggle('on',shuf);b.dataset.mode=shuf?'on':'off';b.title=shuf?'Перемешивание включено':'Перемешивание выключено';b.setAttribute('aria-pressed',String(shuf))}}
+ for(const id of ['rep','mrep']){const b=$('#'+id);if(!b)continue;b.innerHTML=ic(rep===2?'repeat1':'repeat');b.classList.toggle('on',rep>0);b.dataset.mode=rep===2?'one':rep===1?'all':'off';b.title=rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор трека';b.setAttribute('aria-pressed',String(rep>0))}
 }
 function toggleShuffle(){shuf=!shuf;syncPlaybackModes();toast(shuf?'Перемешивание включено':'Перемешивание выключено')}
 function toggleRepeat(){rep=(rep+1)%3;syncPlaybackModes();toast(rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор текущего трека')}
@@ -728,7 +731,7 @@ const S={rain:true,weather:'rain',rainAmt:60,rainN:90,histOrder:'new',react:true
 try{Object.assign(S,JSON.parse(LS.g('set')||'{}'))}catch(_){}
 S.minDur=Math.max(1,Math.floor(+S.minDur)||30);S.speed=Math.min(3,Math.max(.3,+S.speed||1));S.seekStep=S.seekStep===10?10:5;S.fadeMs=Math.min(3000,Math.max(100,+S.fadeMs||350));S.rainN=Math.min(150,Math.max(10,Math.round(+S.rainN)||90));S.histOrder=S.histOrder==='old'?'old':'new';S.weather=['snow','stars'].includes(S.weather)?S.weather:'rain';S.xfMode=S.xfMode==='mix'?'mix':'fade';S.group=['folder','artist','album'].includes(S.group)?S.group:'none';if(!['dateNew','dateOld','name','artist'].includes(S.sort))S.sort='dateNew';
 const saveS=()=>LS.s('set',JSON.stringify(S));
-const applyS=()=>{$('#rain').style.display=S.rain?'':'none';document.body.classList.toggle('stars',!!S.rain&&S.weather==='stars');if(!!S.rain!==window._rainOn){window._rainOn=!!S.rain;startRain()}document.body.classList.toggle('eco',!!S.eco);$('#vis').hidden=!S.vis;try{if(navigator.audioSession)navigator.audioSession.type=S.mix?'ambient':'auto'}catch(_){}};
+const applyS=()=>{$('#rain').style.display=S.rain?'':'none';document.body.classList.toggle('stars',!!S.rain&&S.weather==='stars');document.body.classList.toggle('weather-rain',!!S.rain&&S.weather==='rain');document.body.classList.toggle('weather-snow',!!S.rain&&S.weather==='snow');document.body.classList.toggle('weather-stars',!!S.rain&&S.weather==='stars');if(!!S.rain!==window._rainOn){window._rainOn=!!S.rain;startRain()}document.body.classList.toggle('eco',!!S.eco);$('#vis').hidden=!S.vis;try{if(navigator.audioSession)navigator.audioSession.type=S.mix?'ambient':'auto'}catch(_){}};
 let wl;async function wake(on){try{const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Bg;if(B){B.awake({on:!!(on&&S.wake)});return}if(on&&S.wake&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){await wl.release();wl=null}}catch(_){}}
 function sortBy(a,m){const b=[...a],c=f=>b.sort((x,y)=>f(x).localeCompare(f(y)));
  return m==='name'?c(t=>t.name):m==='artist'?c(t=>t.artist||'\uffff'):m==='dateOld'?b.sort((x,y)=>(x.added||0)-(y.added||0)):b.sort((x,y)=>(y.added||0)-(x.added||0))}
@@ -1311,12 +1314,12 @@ function renderP(){
    const d=mk('row pl sys','<span class="pi">'+ic(ik)+'</span><span class="n"></span><span class="c"></span>');
    d.style.setProperty('--c',col);d.querySelector('.n').textContent=nm;d.querySelector('.c').textContent=listFor(id).length+' песен';
    d.onclick=()=>navP(1,()=>{openId=id;editOrder=false});l.append(d)}
-  l.append(secH('Мои плейлисты',pls.length));
-  if(!pls.length){const e=mk('empty');e.textContent='Пока нет своих плейлистов';l.append(e)}
+  l.append(secH('Мои плейлисты и альбомы',pls.length));
+  if(!pls.length){const e=mk('empty');e.textContent='Пока нет своих плейлистов или альбомов';l.append(e)}
   const crows=[];
   for(const p of pls){
-   const d=mk('row pl','<span class="pi">'+ic('list')+'</span><span class="n"></span><span class="c"></span><button class="gp"></button>');
-   d.querySelector('.gp').innerHTML=ic('grip');d.querySelector('.n').textContent=p.name;d.querySelector('.c').textContent=listFor(p.id).length+' песен';
+   const d=mk('row pl','<span class="pi">'+ic(p.kind==='album'?'disc':'list')+'</span><span class="n"></span><span class="c"></span><button class="gp"></button>');
+   d.querySelector('.gp').innerHTML=ic('grip');d.querySelector('.n').textContent=p.name;d.querySelector('.c').textContent=(p.kind==='album'?'Альбом · ':'')+listFor(p.id).length+' песен';
    if(p.cover){const pi=d.querySelector('.pi');pi.className='th';pi.innerHTML='';pi.style.backgroundImage='url('+p.cover+')'}
    d.onclick=()=>navP(1,()=>{openId=p.id;editOrder=false});
    d.append(ibtn('more',e=>{e.stopPropagation();sheet(p.name,[
@@ -1326,7 +1329,7 @@ function renderP(){
    crows.push(d);l.append(d);
    attachDrag(l,crows,d,d.querySelector('.gp'),(i0,to)=>{if(to!==i0){const[m]=pls.splice(i0,1);pls.splice(to,0,m);savePl()}renderP()})}
   return}
- const nm=openId==='top'?'Самое прослушиваемое':openId==='fav'?'Избранное':openId==='hist'?'История прослушивания':(cp||{}).name;
+ const nm=openId==='top'?'Самое прослушиваемое':openId==='fav'?'Избранное':openId==='hist'?'История прослушивания':(cp&&cp.kind==='album'?'Альбом · ':'')+(cp||{}).name;
  const t=document.createElement('b');t.textContent=nm;
  const cvr=cp&&cp.cover?mk('th'):null;if(cvr)cvr.style.backgroundImage='url('+cp.cover+')';
  const back=ibtn('back',()=>navP(-1,()=>{openId=null;editOrder=false;query2='';$('#q2').value=''}));
@@ -1429,7 +1432,7 @@ function sxBind(r){const i=r.querySelector('input'),b=r.querySelector('.sx'),f=(
  b.addEventListener('click',()=>{i.value='';i.dispatchEvent(new Event('input'));i.focus();f()});f()}
 document.querySelectorAll('#qw,#qw2').forEach(sxBind);
 $('#q2').oninput=e=>{query2=e.target.value;clearTimeout(window._qt2);window._qt2=setTimeout(renderP,150)};
-$('#newpl').onclick=()=>ask('Новый плейлист','',n=>{pls.push({id:'p'+Date.now(),name:n,ids:[]});savePl();render()});
+$('#newpl').onclick=e=>{const p=popAt(e.currentTarget,'<div class="ph">Создать</div><div class="opts"></div>'),box=p.querySelector('.opts');[['Плейлист','Новый плейлист','playlist'],['Альбом','Новый альбом','album']].forEach(([txt,title,kind])=>{const b=btn(txt,()=>{closePop();setTimeout(()=>ask(title,'',n=>{pls.push({id:(kind==='album'?'a':'p')+Date.now()+Math.random(),name:n,ids:[],cover:'',sort:'manual',kind});savePl();render()}),180)});b.className='opt';box.append(b)})};
 $('#file').onchange=async e=>{
  for(const f of e.target.files){let nm=f.name.replace(/\.[^.]+$/,''),ar='';const m=nm.split(' - ');
   if(m.length>1){ar=m[0].trim();nm=m.slice(1).join(' - ').trim()}
