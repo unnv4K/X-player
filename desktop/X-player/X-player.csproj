@@ -17,6 +17,7 @@
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="app.ico" />
     <EmbeddedResource Include="../../index.html" LogicalName="XPlayer.Assets.index.html" />
     <EmbeddedResource Include="www/jszip.min.js" LogicalName="XPlayer.Assets.jszip.min.js" />
   </ItemGroup>
