@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: x-player-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,6 +25,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate embedded player JavaScript
+        shell: pwsh
+        run: |
+          $html = Get-Content index.html -Raw
+          $scripts = [regex]::Matches($html, '(?is)<script(?:\\s[^>]*)?>(.*?)</script>')
+          $i = 0
+          foreach ($script in $scripts) {
+            $file = Join-Path $env:RUNNER_TEMP "xplayer-script-$i.js"
+            Set-Content -Path $file -Value $script.Groups[1].Value -Encoding utf8
+            node --check $file
+            if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed for script $i" }
+            $i++
+          }
       - name: Prepare original player backup dependency
         run: |
           npm install --no-save --package-lock=false jszip@3.10.1
