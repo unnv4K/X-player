@@ -242,6 +242,7 @@ public partial class MainWindow : Window
               "body { margin:0 !important; padding:3px !important; background:transparent !important; }",
               "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:flex !important; align-items:stretch !important; }",
               ".top,.tabs,#pager,#fp,#wel,#ov,#wp,#glow,#rain,.ptabs,.fpr,.hint { display:none !important; }",
+              "body:before,.top,.brand,.app-title { display:none !important; }",
               "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:100% !important; height:100% !important; min-width:0 !important; margin:0 !important; padding:4px 5px !important; gap:2px !important; border-radius:999px !important; border:1px solid rgba(255,255,255,.72) !important; background:linear-gradient(145deg,rgba(244,247,249,.91),rgba(174,185,192,.84)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(70,80,87,.18),0 8px 22px rgba(0,0,0,.24) !important; backdrop-filter:blur(30px) saturate(175%) !important; -webkit-backdrop-filter:blur(30px) saturate(175%) !important; animation:none !important; overflow:hidden !important; color:#20272b !important; }",
               "#mini[hidden] { display:none !important; }",
               "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
@@ -678,8 +679,8 @@ public partial class MainWindow : Window
         miniMode = true;
         Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
         await ApplyMiniPresentationAsync();
-        Width = 280; Height = 68; MinWidth = 280; MaxWidth = 280;
-        MinHeight = 68; MaxHeight = 68;
+        Width = 360; Height = 78; MinWidth = 360; MaxWidth = 360;
+        MinHeight = 78; MaxHeight = 78;
         HeaderBar.Visibility = Visibility.Collapsed;
         HeaderRow.Height = new GridLength(0);
         WindowStyle = System.Windows.WindowStyle.None;
