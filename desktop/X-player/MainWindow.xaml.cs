@@ -262,11 +262,13 @@ public partial class MainWindow : Window
             ].join("\\n");
             document.head.appendChild(style);
             const mini = document.getElementById('mini');
-            if (mini) mini.addEventListener('click', event => {
-              if (event.target.closest('button')) return;
-              event.stopImmediatePropagation();
-              window.chrome?.webview?.postMessage('restore');
-            }, true);
+            if (mini) {
+              mini.style.cursor = 'grab';
+              mini.addEventListener('pointerdown', event => {
+                if (event.button !== 0 || event.target.closest('button')) return;
+                window.chrome?.webview?.postMessage({ type: 'mini-drag' });
+              }, true);
+            }
           }
         })();
         """;
@@ -293,7 +295,11 @@ public partial class MainWindow : Window
             using JsonDocument doc = JsonDocument.Parse(e.WebMessageAsJson);
             JsonElement root = doc.RootElement;
             string type = root.TryGetProperty("type", out var ty) ? ty.GetString() ?? "" : "";
-            if (type == "pick-folder")
+            if (type == "mini-drag")
+            {
+                BeginMiniWindowDrag();
+            }
+            else if (type == "pick-folder")
             {
                 await PickMusicFolderAsync();
             }
@@ -706,6 +712,24 @@ public partial class MainWindow : Window
         FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
     }
+
+    private void BeginMiniWindowDrag()
+    {
+        if (!miniMode) return;
+        try
+        {
+            IntPtr handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (handle == IntPtr.Zero) return;
+            ReleaseCapture();
+            SendMessage(handle, 0x00A1, new IntPtr(2), IntPtr.Zero); // WM_NCLBUTTONDOWN / HTCAPTION
+        }
+        catch (Exception ex) { _ = LogAsync("MINI DRAG ERROR: " + ex.Message); }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
     private void ApplyRoundedMiniRegion()
     {
