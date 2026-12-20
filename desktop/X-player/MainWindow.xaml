@@ -2,15 +2,15 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="X-player" Icon="app.ico" Width="1240" Height="860" MinWidth="1000" MinHeight="700"
+        Title="X-player" Icon="pack://application:,,,/app.ico" Width="1240" Height="860" MinWidth="1000" MinHeight="700"
         WindowStartupLocation="CenterScreen" Background="#0B0F16"
         Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Background="#0B0F16">
         <Grid.RowDefinitions>
-            <RowDefinition Height="42"/>
+            <RowDefinition x:Name="HeaderRow" Height="42"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#111824" BorderBrush="#293548" BorderThickness="0,0,0,1">
+        <Border x:Name="HeaderBar" Grid.Row="0" Background="#111824" BorderBrush="#293548" BorderThickness="0,0,0,1">
             <Grid Margin="16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
