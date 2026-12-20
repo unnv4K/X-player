@@ -253,6 +253,9 @@ i[data-i]{display:inline-flex}
 .chip,.sw i{transition:border-color .3s,transform .2s}
 #rain{overflow:hidden;pointer-events:none}
 #rain.snow .rl{left:-40px;width:calc(100% + 80px)}
+#rain.snow .rw{animation:snowFieldSpin 42s linear infinite;transform-origin:50% 50%}
+@keyframes snowFieldSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#rain.snow .rw{animation-duration:180s}}
 .rl{position:absolute;left:0;top:0;width:100%;height:200%;background-repeat:repeat-y;background-size:100% 50%;will-change:transform}
 .sep{height:1px;background:var(--ln);margin:16px 0 6px}
 input[type=search]{-webkit-appearance:none;appearance:none}
