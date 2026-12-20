@@ -1785,6 +1785,8 @@ function writeFileTags(t,title,artist,cover){
   setTimeout(()=>{const p=tagRequests.get(id);if(p){tagRequests.delete(id);p.reject(new Error('Истекло время ожидания Windows'))}},15000);
  })}
 async function importFolderIndex(data){
+ for(let wait=0;wait<200&&!window.xplayerDbReady;wait++)await new Promise(r=>setTimeout(r,50));
+ if(!window.xplayerDbReady)throw new Error('Библиотека ещё не готова. Перезапусти приложение.');
  const root=data.root||'',items=Array.isArray(data.items)?data.items:[];
  toast('Сканирование папки: '+items.length+' файлов');
  if(!root)return;
@@ -1831,6 +1833,7 @@ window.xplayerPickFolder=()=>window.chrome?.webview?.postMessage({type:'pick-fol
  applyTheme();resize();requestAnimationFrame(loop);
  try{db=await new Promise((a,b)=>{const r=indexedDB.open('rainy',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
   tracks=await rq(st('readonly').getAll())}catch(_){}
+ window.xplayerDbReady=true;
  applyS();applyWp();applySpeed();seekUi();
  if(S.resume){try{const l=JSON.parse(LS.g('last')||'null'),t=l&&tracks.find(x=>x.id===l.id&&!x.hidden);
   if(t){curT=t;q=sorted();qi=q.indexOf(t);if(t.blob){url=URL.createObjectURL(t.blob);au.src=url}else au.src=Capacitor.convertFileSrc(t.uri);
