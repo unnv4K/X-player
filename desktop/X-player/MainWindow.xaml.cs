@@ -210,7 +210,7 @@ public partial class MainWindow : Window
               "body.weather-snow { background:radial-gradient(ellipse at 50% 0%,rgba(220,232,240,.20),transparent 42%),radial-gradient(ellipse at 82% 86%,rgba(140,160,174,.15),transparent 46%),linear-gradient(145deg,#1b2024,#101417 58%,#1b2024) !important; }",
               "body.weather-stars { background:radial-gradient(ellipse at 18% 0%,rgba(170,190,210,.16),transparent 42%),radial-gradient(ellipse at 88% 82%,rgba(100,130,155,.17),transparent 46%),linear-gradient(145deg,#151b21,#0c1116 60%,#171d23) !important; }",
               "#shuf.on,#mshuf.on,#rep.on,#mrep.on { color:#fff !important; border:1px solid rgba(235,242,246,.72) !important; background:linear-gradient(145deg,#89969e,#48535a) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 0 3px rgba(205,216,222,.10),0 5px 16px rgba(0,0,0,.24) !important; }",
-              "#shuf.on::after,#mshuf.on::after { content:' '; position:absolute; width:5px;height:5px;border-radius:50%;right:5px;bottom:5px;background:#fff;box-shadow:0 0 7px #fff; }",
+              "#shuf.on::after,#mshuf.on::after { content:attr(data-mode); position:absolute;right:-5px;bottom:-5px;min-width:17px;height:15px;padding:0 3px;border-radius:8px;background:#dce3e7;color:#15191c;font-size:8px;font-weight:800;line-height:15px;text-align:center;letter-spacing:-.3px; }",
               "#shuf,#mshuf,#rep,#mrep { position:relative !important; }",
               "#rep.on::after,#mrep.on::after { content:attr(data-mode); position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dce3e7;color:#15191c;font-size:8px;font-weight:800;line-height:15px;text-align:center;letter-spacing:-.3px; }"
             ].join("\\n");
