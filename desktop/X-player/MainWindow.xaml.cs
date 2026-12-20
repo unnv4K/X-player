@@ -125,6 +125,35 @@ public partial class MainWindow : Window
               "@media (min-width:1000px) { #app { min-height:100vh; } .pg { gap:16px; } .card { padding:18px 20px; } }",
               "#list, #list2 { overscroll-behavior:contain; }"
             ].join("\\n");
+            style.textContent += [
+              ":root { --bg:#111315 !important; --card:rgba(42,46,49,.68) !important; --ac:#c4cbd0 !important; --ac2:#737d84 !important; --tx:#f0f2f3 !important; --mu:#9ba3a8 !important; --ln:rgba(225,232,236,.15) !important; }",
+              "html,body { background:#111315 !important; color:#edf0f2 !important; }",
+              "body { background:radial-gradient(ellipse at 18% 0%,rgba(180,190,198,.13),transparent 38%),radial-gradient(ellipse at 90% 82%,rgba(105,116,124,.12),transparent 42%),linear-gradient(145deg,#171a1c,#0d0f11 62%,#171a1c) !important; }",
+              "#app { isolation:isolate; }",
+              ".card,#mini,#bx,.tabs,.row,#q,#q2,#sortb,.chip,.imp { background:linear-gradient(145deg,rgba(72,78,83,.52),rgba(29,33,36,.72)) !important; border:1px solid rgba(220,228,233,.16) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 34px rgba(0,0,0,.24) !important; backdrop-filter:blur(22px) saturate(135%) !important; -webkit-backdrop-filter:blur(22px) saturate(135%) !important; }",
+              ".card { border-radius:20px !important; }",
+              ".row { border-radius:13px !important; transition:background .2s,border-color .2s,transform .2s !important; }",
+              ".row:hover { background:linear-gradient(145deg,rgba(105,114,120,.42),rgba(43,48,52,.78)) !important; border-color:rgba(225,232,236,.28) !important; }",
+              ".row.on { border-color:rgba(220,229,234,.48) !important; box-shadow:inset 0 0 0 1px rgba(220,229,234,.10),0 0 22px rgba(190,202,210,.10) !important; }",
+              "button { color:#e7ebed !important; border-color:rgba(225,232,236,.16) !important; background:linear-gradient(145deg,rgba(100,108,114,.34),rgba(36,40,43,.56)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 5px 14px rgba(0,0,0,.18); }",
+              "button:hover { border-color:rgba(235,240,243,.34) !important; background:linear-gradient(145deg,rgba(130,139,145,.38),rgba(50,55,59,.68)) !important; }",
+              ".ctl .big,.tabs button.on,#bx .pr,.bar label,.chip.on { color:#171a1c !important; background:linear-gradient(145deg,#e1e5e7 0%,#aeb7bd 45%,#737e85 100%) !important; border:1px solid rgba(255,255,255,.48) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 24px rgba(0,0,0,.38) !important; }",
+              ".ctl .big { text-shadow:0 1px rgba(255,255,255,.35); }",
+              ".tabs { padding:5px !important; }",
+              ".tabs::before { background:linear-gradient(145deg,#dce1e4,#7e8990) !important; box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #0006 !important; }",
+              ".tabs button.on { color:#171a1c !important; }",
+              "#cov,.th,#ec { background:linear-gradient(145deg,#42494e,#202528) center/cover !important; border:1px solid rgba(220,228,233,.18) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 24px #0005 !important; }",
+              "#fp #cov { box-shadow:0 18px 44px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.14) !important; }",
+              "#bx { background:linear-gradient(145deg,rgba(43,48,52,.96),rgba(19,22,24,.97)) !important; border-color:rgba(225,232,236,.20) !important; }",
+              "#bx h4,.top h1 span { color:#c7cfd4 !important; }",
+              "input[type=range],#bx input.rgw { accent-color:#b9c2c8 !important; }",
+              "#q:focus,#q2:focus,#bx input:not([type=file]):not([type=range]):not([type=color]):focus { border-color:rgba(220,230,235,.52) !important; box-shadow:0 0 0 3px rgba(190,202,210,.10) !important; }",
+              ".toast { background:rgba(35,40,43,.94) !important; border-color:rgba(220,230,235,.32) !important; backdrop-filter:blur(18px) !important; }",
+              "#glow { background:radial-gradient(120% 95% at 50% -12%,rgba(210,220,226,.14),rgba(130,142,150,.06) 46%,transparent 74%) !important; }",
+              "#glow::after { background:linear-gradient(100deg,transparent 18%,rgba(225,233,238,.07) 46%,transparent 74%) !important; }",
+              ".sep { background:rgba(220,228,233,.14) !important; }",
+              "::selection { background:rgba(200,210,216,.30); color:#fff; }"
+            ].join("\\n");
             document.head.appendChild(style);
           }
           document.title = 'X-player';
@@ -392,18 +421,18 @@ public partial class MainWindow : Window
                     if (read == 0) return;
                     headerBuffer.Write(chunk, 0, read);
                     string probe = Encoding.ASCII.GetString(headerBuffer.ToArray());
-                    if (probe.Contains("\\r\\n\\r\\n", StringComparison.Ordinal)) break;
+                    if (probe.Contains("\r\n\r\n", StringComparison.Ordinal)) break;
                 }
                 string headers = Encoding.ASCII.GetString(headerBuffer.ToArray());
-                string requestLine = headers.Split("\\r\\n", 2)[0];
+                string requestLine = headers.Split("\r\n", 2)[0];
                 string[] parts = requestLine.Split(' ', 3);
                 if (parts.Length < 2) return;
                 string method = parts[0].ToUpperInvariant();
                 string target = parts[1];
-                const string cors = "Access-Control-Allow-Origin: https://xplayer.local\\r\\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\\r\\nVary: Origin\\r\\n";
+                const string cors = "Access-Control-Allow-Origin: https://xplayer.local\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\nVary: Origin\r\n";
                 if (method == "OPTIONS")
                 {
-                    byte[] empty = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\\r\\n" + cors + "Content-Length: 0\\r\\nConnection: close\\r\\n\\r\\n");
+                    byte[] empty = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\r\n" + cors + "Content-Length: 0\r\nConnection: close\r\n\r\n");
                     await net.WriteAsync(empty);
                     return;
                 }
@@ -435,9 +464,9 @@ public partial class MainWindow : Window
                     ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
                     _ => "application/octet-stream"
                 };
-                string responseHeaders = "HTTP/1.1 200 OK\\r\\n" + cors +
-                    "Content-Type: " + mime + "\\r\\nContent-Length: " + info.Length +
-                    "\\r\\nAccept-Ranges: none\\r\\nCache-Control: no-store\\r\\nConnection: close\\r\\n\\r\\n";
+                string responseHeaders = "HTTP/1.1 200 OK\r\n" + cors +
+                    "Content-Type: " + mime + "\r\nContent-Length: " + info.Length +
+                    "\r\nAccept-Ranges: none\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
                 await net.WriteAsync(Encoding.ASCII.GetBytes(responseHeaders));
                 if (method == "GET")
                 {
@@ -453,7 +482,7 @@ public partial class MainWindow : Window
     private static async Task WriteMediaErrorAsync(NetworkStream net, int status, string message, string cors)
     {
         byte[] body = Encoding.UTF8.GetBytes(message);
-        string response = $"HTTP/1.1 {status} {message}\\r\\n{cors}Content-Type: text/plain; charset=utf-8\\r\\nContent-Length: {body.Length}\\r\\nConnection: close\\r\\n\\r\\n";
+        string response = $"HTTP/1.1 {status} {message}\r\n{cors}Content-Type: text/plain; charset=utf-8\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n";
         await net.WriteAsync(Encoding.ASCII.GetBytes(response));
         await net.WriteAsync(body);
     }
