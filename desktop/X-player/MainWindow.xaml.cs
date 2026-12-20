@@ -745,7 +745,7 @@ public partial class MainWindow : Window
     [System.Runtime.InteropServices.DllImport("gdi32.dll")]
     private static extern bool DeleteObject(IntPtr hObject);
 
-    private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    private async void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (Browser.CoreWebView2 is null) return;
         string? selector = e.Key switch
