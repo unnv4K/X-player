@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             trayIcon = null;
         }
         mediaServer?.Stop();
-        Application.Current.Shutdown();
+        System.Windows.Application.Current.Shutdown();
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -116,7 +116,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this,
+            System.Windows.MessageBox.Show(this,
                 "Не удалось запустить X-player.\n\n" +
                 "Проверь, установлен ли Microsoft Edge WebView2 Runtime.\n\n" + ex.Message,
                 "X-player — ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -658,7 +658,7 @@ public partial class MainWindow : Window
             "String(!!document.getElementById('mini') && !document.getElementById('mini').hidden)");
         if (!string.Equals(playing, "\"true\"", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show(this, "Сначала запусти трек — мини-плееру нужно что-то показывать.",
+            System.Windows.MessageBox.Show(this, "Сначала запусти трек — мини-плееру нужно что-то показывать.",
                 "X-player", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
