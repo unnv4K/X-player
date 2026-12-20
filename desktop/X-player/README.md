@@ -11,6 +11,10 @@ X-player is the Windows desktop fork of Kirich360's Rainy-player, with a dedicat
 - The selected folder can be changed with the **ВЫБРАТЬ ПАПКУ** button.
 - Scan and import failures are written to `%LOCALAPPDATA%\\X-player\\diagnostics.log`; open the log with the **ОТЛАДКА** button in the top bar.
 - Mini-player mode keeps the same WebView and audio elements alive, so playback, queue, EQ and seek state are shared.
+- Closing the main window hides X-player in the Windows notification area; audio continues until **Полностью выйти** is selected from the tray menu.
+- Custom albums can be created alongside playlists; both support track collections and custom cover artwork.
+- Weather effects use independent rain, snow and star layers; particle speed controls snowfall as well as rain and stars.
+- The graphite/silver visualizer and playback controls use clear active-state styling for shuffle and repeat.
 - Russian, English and Ukrainian interface languages are available.
 - The Windows executable has a generated silver X-player icon.
 
