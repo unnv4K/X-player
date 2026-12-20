@@ -242,22 +242,22 @@ public partial class MainWindow : Window
               "body { margin:0 !important; padding:3px !important; background:transparent !important; }",
               "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:flex !important; align-items:stretch !important; }",
               ".top,.tabs,#pager,#fp,#wel,#ov,#wp,#glow,#rain,.ptabs,.fpr,.hint { display:none !important; }",
-              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:100% !important; height:100% !important; min-width:0 !important; margin:0 !important; padding:5px 7px !important; gap:4px !important; border-radius:999px !important; border:1px solid rgba(255,255,255,.72) !important; background:linear-gradient(145deg,rgba(244,247,249,.91),rgba(174,185,192,.84)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(70,80,87,.18),0 8px 22px rgba(0,0,0,.24) !important; backdrop-filter:blur(30px) saturate(175%) !important; -webkit-backdrop-filter:blur(30px) saturate(175%) !important; animation:none !important; overflow:hidden !important; color:#20272b !important; }",
+              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:100% !important; height:100% !important; min-width:0 !important; margin:0 !important; padding:4px 5px !important; gap:2px !important; border-radius:999px !important; border:1px solid rgba(255,255,255,.72) !important; background:linear-gradient(145deg,rgba(244,247,249,.91),rgba(174,185,192,.84)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(70,80,87,.18),0 8px 22px rgba(0,0,0,.24) !important; backdrop-filter:blur(30px) saturate(175%) !important; -webkit-backdrop-filter:blur(30px) saturate(175%) !important; animation:none !important; overflow:hidden !important; color:#20272b !important; }",
               "#mini[hidden] { display:none !important; }",
               "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
               "#mini #mtrack { width:100% !important; transform:none !important; height:100% !important; }",
               "#mini .mc:first-child,#mini .mc:last-child { display:none !important; }",
               "#mini .mc:nth-child(2) { width:100% !important; padding:0 !important; gap:5px !important; }",
-              "#mini .th { width:34px !important; height:34px !important; flex:0 0 34px !important; border-radius:12px !important; }",
+              "#mini .th { width:30px !important; height:30px !important; flex:0 0 30px !important; border-radius:12px !important; }",
               "#mini .nm { min-width:0 !important; }",
-              "#mini .n { color:#20272b !important; font-size:10px !important; line-height:1.15 !important; font-weight:750 !important; max-width:82px !important; }",
-              "#mini .ar { color:#536068 !important; font-size:8px !important; line-height:1.15 !important; max-width:82px !important; }",
+              "#mini .n { color:#20272b !important; font-size:9px !important; line-height:1.15 !important; font-weight:750 !important; max-width:68px !important; }",
+              "#mini .ar { color:#536068 !important; font-size:7px !important; line-height:1.15 !important; max-width:68px !important; }",
               "#mini #meq { margin-top:1px !important; transform:scale(.72); transform-origin:left center; }",
               "#mini #meq i { background:#48555d !important; }",
-              "#mini button { flex:0 0 22px !important; width:22px !important; height:22px !important; min-width:22px !important; min-height:22px !important; padding:2px !important; border-radius:50% !important; border:1px solid rgba(68,80,88,.18) !important; background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(134,148,157,.32)) !important; color:#29343a !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 5px rgba(42,52,59,.12) !important; }",
-              "#mini #mpp { flex-basis:28px !important; width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; background:linear-gradient(145deg,#46545c,#20282d) !important; color:#f5f7f8 !important; border-color:rgba(255,255,255,.76) !important; }",
+              "#mini button { flex:0 0 18px !important; width:18px !important; height:18px !important; min-width:18px !important; min-height:18px !important; padding:2px !important; border-radius:50% !important; border:1px solid rgba(68,80,88,.18) !important; background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(134,148,157,.32)) !important; color:#29343a !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 5px rgba(42,52,59,.12) !important; }",
+              "#mini #mpp { flex-basis:24px !important; width:24px !important; height:24px !important; min-width:24px !important; min-height:24px !important; background:linear-gradient(145deg,#46545c,#20282d) !important; color:#f5f7f8 !important; border-color:rgba(255,255,255,.76) !important; }",
               "#mini button.on { color:#172026 !important; border-color:rgba(45,57,65,.72) !important; background:linear-gradient(145deg,#f9fbfc,#aab6bd) !important; box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(70,85,94,.20),0 3px 8px rgba(0,0,0,.14) !important; }",
-              "#mini #mrestore { flex-basis:20px !important;width:20px !important;min-width:20px !important;height:20px !important;min-height:20px !important;font-size:14px !important;font-weight:800 !important;color:#28343a !important; }",
+              "#mini #mrestore { flex-basis:18px !important;width:18px !important;min-width:18px !important;height:18px !important;min-height:18px !important;font-size:14px !important;font-weight:800 !important;color:#28343a !important; }",
               "#mini #mp { top:auto !important; bottom:0 !important; left:14px !important; right:14px !important; width:auto !important; height:2px !important; opacity:.8 !important; background:linear-gradient(90deg,#52616a,#dce5e9) !important; border-radius:999px !important; }"
             ].join("\\n");
             document.head.appendChild(style);
@@ -672,8 +672,8 @@ public partial class MainWindow : Window
         miniMode = true;
         Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
         await ApplyMiniPresentationAsync();
-        Width = 300; Height = 76; MinWidth = 300; MaxWidth = 300;
-        MinHeight = 76; MaxHeight = 76;
+        Width = 280; Height = 68; MinWidth = 280; MaxWidth = 280;
+        MinHeight = 68; MaxHeight = 68;
         HeaderBar.Visibility = Visibility.Collapsed;
         HeaderRow.Height = new GridLength(0);
         WindowStyle = System.Windows.WindowStyle.None;
