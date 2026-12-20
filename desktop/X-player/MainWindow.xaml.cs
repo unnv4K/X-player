@@ -154,13 +154,20 @@ public partial class MainWindow : Window
               "#glow { background:radial-gradient(120% 95% at 50% -12%,rgba(210,220,226,.14),rgba(130,142,150,.06) 46%,transparent 74%) !important; }",
               "#glow::after { background:linear-gradient(100deg,transparent 18%,rgba(225,233,238,.07) 46%,transparent 74%) !important; }",
               ".sep { background:rgba(220,228,233,.14) !important; }",
-              "::selection { background:rgba(200,210,216,.30); color:#fff; }"
+              "::selection { background:rgba(200,210,216,.30); color:#fff; }",
+              "body.weather-rain { background:radial-gradient(ellipse at 18% 0%,rgba(180,195,205,.18),transparent 40%),radial-gradient(ellipse at 85% 78%,rgba(95,125,145,.16),transparent 44%),linear-gradient(145deg,#1a2024,#0d1114 60%,#1a2024) !important; }",
+              "body.weather-snow { background:radial-gradient(ellipse at 50% 0%,rgba(220,232,240,.20),transparent 42%),radial-gradient(ellipse at 82% 86%,rgba(140,160,174,.15),transparent 46%),linear-gradient(145deg,#1b2024,#101417 58%,#1b2024) !important; }",
+              "body.weather-stars { background:radial-gradient(ellipse at 18% 0%,rgba(170,190,210,.16),transparent 42%),radial-gradient(ellipse at 88% 82%,rgba(100,130,155,.17),transparent 46%),linear-gradient(145deg,#151b21,#0c1116 60%,#171d23) !important; }",
+              "#shuf.on,#mshuf.on,#rep.on,#mrep.on { color:#fff !important; border:1px solid rgba(235,242,246,.72) !important; background:linear-gradient(145deg,#89969e,#48535a) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 0 3px rgba(205,216,222,.10),0 5px 16px rgba(0,0,0,.24) !important; }",
+              "#shuf.on::after,#mshuf.on::after { content:' '; position:absolute; width:5px;height:5px;border-radius:50%;right:5px;bottom:5px;background:#fff;box-shadow:0 0 7px #fff; }",
+              "#shuf,#mshuf,#rep,#mrep { position:relative !important; }",
+              "#rep.on::after,#mrep.on::after { content:attr(data-mode); position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dce3e7;color:#15191c;font-size:8px;font-weight:800;line-height:15px;text-align:center;letter-spacing:-.3px; }"
             ].join("\\n");
             document.head.appendChild(style);
           }
           document.title = 'X-player';
           const brand = document.querySelector('.top h1');
-          if (brand) brand.innerHTML = '<span style="color:#e8edf5">X</span>-player <small style="font-size:10px;color:#8291a6;letter-spacing:1.2px;margin-left:8px">DESKTOP EDITION</small>';
+          if (brand) brand.innerHTML = '<span style="color:#e8edf5">X</span>-player';
           const welcome = document.querySelectorAll('#wel p');
           if (welcome[0]) welcome[0].textContent = 'Выбери папку с музыкой — X-player добавит треки в библиотеку.';
           if (welcome[1]) welcome[1].textContent = 'Форк Rainy-player: библиотека, плейлисты, очередь, эквалайзер, визуализатор и тексты песен — в полноценном Windows-интерфейсе.';
@@ -184,7 +191,7 @@ public partial class MainWindow : Window
               "body { margin:0 !important; padding:5px !important; background:transparent !important; }",
               "#app { height:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; display:flex !important; align-items:stretch !important; }",
               ".top, .tabs, #pager { display:none !important; }",
-              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:10px 13px !important; gap:7px !important; border-radius:999px !important; border:1px solid rgba(226,234,240,.42) !important; background:linear-gradient(145deg,rgba(74,81,87,.96),rgba(25,29,33,.98)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.42) !important; backdrop-filter:blur(24px) saturate(145%) !important; -webkit-backdrop-filter:blur(24px) saturate(145%) !important; animation:none !important; overflow:hidden !important; }",
+              "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:9px 11px !important; gap:6px !important; border-radius:999px !important; border:1px solid rgba(235,242,246,.48) !important; background:linear-gradient(145deg,rgba(145,155,162,.88),rgba(68,77,83,.88)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 10px 28px rgba(0,0,0,.32) !important; backdrop-filter:blur(28px) saturate(160%) !important; -webkit-backdrop-filter:blur(28px) saturate(160%) !important; animation:none !important; overflow:hidden !important; }",
               "#mini[hidden] { display:none !important; }",
               "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
               "#mini #mtrack { width:100% !important; transform:none !important; height:100% !important; }",
@@ -194,9 +201,10 @@ public partial class MainWindow : Window
               "#mini .nm { min-width:0 !important; }",
               "#mini .n { color:#f3f5f6 !important; font-size:14px !important; font-weight:650 !important; max-width:190px !important; }",
               "#mini .ar { color:#aeb7bd !important; font-size:11px !important; }",
-              "#mini button { flex:0 0 34px !important; width:34px !important; height:34px !important; min-width:34px !important; min-height:34px !important; padding:6px !important; border-radius:50% !important; border:1px solid rgba(230,236,240,.13) !important; background:linear-gradient(145deg,rgba(120,130,137,.32),rgba(30,34,37,.62)) !important; color:#e7ecef !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.13) !important; }",
+              "#mini button { flex:0 0 33px !important; width:33px !important; height:33px !important; min-width:33px !important; min-height:33px !important; padding:5px !important; border-radius:50% !important; border:1px solid rgba(245,248,250,.24) !important; background:linear-gradient(145deg,rgba(190,199,205,.36),rgba(76,85,91,.58)) !important; color:#f5f7f8 !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.25) !important; }",
               "#mini #mpp { flex-basis:42px !important; width:42px !important; height:42px !important; min-width:42px !important; min-height:42px !important; background:linear-gradient(145deg,#e1e6e9,#8b969d) !important; color:#15191c !important; border-color:#f4f6f7 !important; }",
-              "#mini button.on { color:#fff !important; border-color:rgba(235,242,246,.6) !important; background:linear-gradient(145deg,#68747c,#30373c) !important; }",
+              "#mini button.on { color:#fff !important; border-color:rgba(250,252,253,.82) !important; background:linear-gradient(145deg,#89969e,#4b565d) !important; }",
+              "#mini #mrestore { flex-basis:30px !important;width:30px !important;min-width:30px !important;height:30px !important;min-height:30px !important;font-size:19px !important;font-weight:700 !important;color:#fff !important;background:linear-gradient(145deg,rgba(215,223,228,.48),rgba(78,88,95,.62)) !important; }",
               "#mini #mp { top:auto !important; bottom:0 !important; left:22px !important; right:22px !important; width:auto !important; height:2px !important; opacity:.72 !important; background:linear-gradient(90deg,#dce3e7,#818d94) !important; border-radius:999px !important; }",
               "#fp, #wel, #ov, #wp, #glow, #rain { display:none !important; }"
             ].join("\\n");
