@@ -1,14 +1,15 @@
 # X-player for Windows
 
-X-player is the Windows desktop port of Kirich360's Rainy-player. The desktop app hosts the **original Rainy-player web application** from the repository root \`index.html\` inside Microsoft Edge WebView2. The original playback engine, queue, playlists, equalizer, visualizer and player UI remain the source of truth.
+X-player is the Windows desktop fork of Kirich360's Rainy-player, with a dedicated Windows shell and platform integration. The desktop app hosts the **original Rainy-player web application** from the repository root \`index.html\` inside Microsoft Edge WebView2. The original playback engine, queue, playlists, equalizer, visualizer and player UI remain the source of truth.
 
 ## Windows desktop integration
 
 - First launch requires choosing a music folder. The selected folder is remembered in \`%LOCALAPPDATA%\\X-player\\music-folder.txt\`.
-- X-player scans supported audio files in that folder and its subfolders: MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, WMA, APE and AIFF.
+- X-player scans supported audio files in that folder and its subfolders: MP3, FLAC, M4A/M4B, AAC, OGG/OGA, OPUS, WAV, WMA, APE and AIFF. Actual playback depends on codecs available in the installed WebView2/Windows media stack; a file can be indexed even if the decoder cannot play it.
 - Audio is read from the chosen folder through WebView2 and stored in the original Rainy IndexedDB library for playback and playlists.
 - The track editor writes title, artist and embedded cover art back into the original audio file using TagLibSharp. Files must be writable.
 - The selected folder can be changed with the **ВЫБРАТЬ ПАПКУ** button.
+- Scan and import failures are written to `%LOCALAPPDATA%\\X-player\\diagnostics.log`; open the log with the **ОТЛАДКА** button in the top bar.
 - Mini-player mode keeps the same WebView and audio elements alive, so playback, queue, EQ and seek state are shared.
 - Russian, English and Ukrainian interface languages are available.
 - The Windows executable has a generated silver X-player icon.
