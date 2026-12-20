@@ -1,6 +1,7 @@
 using Microsoft.Web.WebView2.Core;
 using System.IO;
 using System.Reflection;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 
@@ -11,14 +12,14 @@ public partial class MainWindow : Window
     private const string VirtualHost = "xplayer.local";
     private readonly string appDataRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player");
+    private string? musicRoot;
     private bool miniMode;
+    private bool folderPrompted;
+    private bool folderDialogOpen;
     private double normalWidth;
     private double normalHeight;
 
-    public MainWindow()
-    {
-        InitializeComponent();
-    }
+    public MainWindow() => InitializeComponent();
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -38,15 +39,24 @@ public partial class MainWindow : Window
             core.Settings.IsStatusBarEnabled = false;
             core.WebMessageReceived += Core_WebMessageReceived;
             core.NavigationCompleted += Core_NavigationCompleted;
+            core.AddWebResourceRequestedFilter("https://xplayer.local/music/*",
+                CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += Core_WebResourceRequested;
             core.SetVirtualHostNameToFolderMapping(
                 VirtualHost, assetsFolder, CoreWebView2HostResourceAccessKind.Allow);
 
+            string saved = Path.Combine(appDataRoot, "music-folder.txt");
+            if (File.Exists(saved))
+            {
+                string candidate = (await File.ReadAllTextAsync(saved)).Trim();
+                if (Directory.Exists(candidate)) musicRoot = candidate;
+            }
             Browser.Source = new Uri($"https://{VirtualHost}/index.html");
         }
         catch (Exception ex)
         {
             MessageBox.Show(this,
-                "Не удалось запустить встроенный браузер X-player.\n\n" +
+                "Не удалось запустить X-player.\n\n" +
                 "Проверь, установлен ли Microsoft Edge WebView2 Runtime.\n\n" + ex.Message,
                 "X-player — ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -57,7 +67,6 @@ public partial class MainWindow : Window
         string folder = Path.Combine(appDataRoot, "www");
         Directory.CreateDirectory(folder);
         Assembly assembly = Assembly.GetExecutingAssembly();
-
         ExtractResource(assembly, "XPlayer.Assets.index.html", Path.Combine(folder, "index.html"));
         ExtractResource(assembly, "XPlayer.Assets.jszip.min.js", Path.Combine(folder, "jszip.min.js"));
         return folder;
@@ -76,6 +85,13 @@ public partial class MainWindow : Window
         if (!e.IsSuccess || Browser.CoreWebView2 is null) return;
         await ApplyDesktopPresentationAsync();
         if (miniMode) await ApplyMiniPresentationAsync();
+
+        if (!folderPrompted)
+        {
+            folderPrompted = true;
+            if (musicRoot is not null) await SendFolderIndexAsync();
+            else await PickMusicFolderAsync();
+        }
     }
 
     private async Task ApplyDesktopPresentationAsync()
@@ -96,9 +112,9 @@ public partial class MainWindow : Window
           const brand = document.querySelector('.top h1');
           if (brand) brand.textContent = 'X-player';
           const welcome = document.querySelectorAll('#wel p');
-          if (welcome[0]) welcome[0].textContent = 'Добавляй аудиофайлы с компьютера и собирай свою библиотеку.';
+          if (welcome[0]) welcome[0].textContent = 'Выбери папку с музыкой — X-player добавит треки в библиотеку.';
           if (welcome[1]) welcome[1].textContent = 'Оригинальный Rainy-player: плейлисты, очередь, эквалайзер, визуализатор и тексты песен.';
-          if (welcome[2]) welcome[2].textContent = 'Музыка и настройки сохраняются на этом компьютере.';
+          if (welcome[2]) welcome[2].textContent = 'Теги и обложки можно сохранять прямо в аудиофайлы.';
           const start = document.getElementById('wstart');
           if (start) start.textContent = 'Начать';
         })();
@@ -139,29 +155,189 @@ public partial class MainWindow : Window
 
     private async Task RemoveMiniPresentationAsync()
     {
-        const string script = """
-        (() => document.getElementById('xplayer-mini-style')?.remove())();
-        """;
+        const string script = """(() => document.getElementById('xplayer-mini-style')?.remove())();""";
         if (Browser.CoreWebView2 is not null)
             await Browser.CoreWebView2.ExecuteScriptAsync(script);
     }
 
-    private void Core_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    private async void Core_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (e.TryGetWebMessageAsString() == "restore")
-            _ = ExitMiniModeAsync();
-    }
-
-    private async void Mini_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2 is null) return;
-
-        if (miniMode)
         {
             await ExitMiniModeAsync();
             return;
         }
 
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(e.WebMessageAsJson);
+            JsonElement root = doc.RootElement;
+            string type = root.TryGetProperty("type", out var ty) ? ty.GetString() ?? "" : "";
+            if (type == "pick-folder")
+            {
+                await PickMusicFolderAsync();
+            }
+            else if (type == "write-tags")
+            {
+                string id = root.GetProperty("id").GetString() ?? "";
+                try
+                {
+                    string key = root.GetProperty("fileKey").GetString() ?? "";
+                    string title = root.GetProperty("title").GetString() ?? "";
+                    string artist = root.GetProperty("artist").GetString() ?? "";
+                    string cover = root.TryGetProperty("cover", out var cv) ? cv.GetString() ?? "" : "";
+                    await WriteTagsAsync(key, title, artist, cover);
+                    PostMessage(new { type = "tag-result", id, ok = true });
+                }
+                catch (Exception ex)
+                {
+                    PostMessage(new { type = "tag-result", id, ok = false, error = ex.Message });
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void PostMessage(object payload)
+    {
+        Browser.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(payload));
+    }
+
+    private async Task PickMusicFolderAsync()
+    {
+        if (folderDialogOpen) return;
+        folderDialogOpen = true;
+        try
+        {
+            var dialog = new Microsoft.Win32.OpenFolderDialog
+            {
+                Title = "Выбери папку с музыкой",
+                Multiselect = false,
+                InitialDirectory = musicRoot is not null && Directory.Exists(musicRoot)
+                    ? musicRoot : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)
+            };
+            bool? result = dialog.ShowDialog(this);
+            if (result != true) return;
+
+            musicRoot = Path.GetFullPath(dialog.FolderName);
+            Directory.CreateDirectory(appDataRoot);
+            await File.WriteAllTextAsync(Path.Combine(appDataRoot, "music-folder.txt"), musicRoot);
+            FolderButton.Content = "СКАНИРОВАНИЕ…";
+            await SendFolderIndexAsync();
+        }
+        finally
+        {
+            FolderButton.Content = "ВЫБРАТЬ ПАПКУ";
+            folderDialogOpen = false;
+        }
+    }
+
+    private async Task SendFolderIndexAsync()
+    {
+        if (musicRoot is null || Browser.CoreWebView2 is null) return;
+        var items = new List<object>();
+        string[] extensions = [".mp3", ".flac", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
+        foreach (string path in Directory.EnumerateFiles(musicRoot, "*", SearchOption.AllDirectories))
+        {
+            if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
+            try
+            {
+                var file = TagLib.File.Create(path);
+                string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
+                string title = string.IsNullOrWhiteSpace(file.Tag.Title)
+                    ? Path.GetFileNameWithoutExtension(path) : file.Tag.Title;
+                string artist = file.Tag.Performers?.FirstOrDefault() ?? "";
+                string cover = "";
+                var picture = file.Tag.Pictures?.FirstOrDefault();
+                if (picture is not null && picture.Data.Count > 0)
+                    cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
+                            Convert.ToBase64String(picture.Data.Data);
+                items.Add(new
+                {
+                    fileKey = path,
+                    path = relative,
+                    title,
+                    artist,
+                    cover,
+                    duration = (int)Math.Max(0, file.Properties.Duration.TotalSeconds)
+                });
+                file.Dispose();
+            }
+            catch { }
+        }
+        PostMessage(new { type = "folder-index", root = musicRoot, items });
+        FolderButton.Content = "ПАПКА ВЫБРАНА";
+        await Task.CompletedTask;
+    }
+
+    private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        if (musicRoot is null) return;
+        try
+        {
+            var uri = new Uri(e.Request.Uri);
+            const string prefix = "/music/";
+            if (!uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal)) return;
+            string relative = Uri.UnescapeDataString(uri.AbsolutePath[prefix.Length..])
+                .Replace('/', Path.DirectorySeparatorChar);
+            string full = Path.GetFullPath(Path.Combine(musicRoot, relative));
+            string root = Path.GetFullPath(musicRoot) + Path.DirectorySeparatorChar;
+            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+            {
+                e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+                    null, 404, "Not Found", "Content-Type: text/plain");
+                return;
+            }
+            string mime = Path.GetExtension(full).ToLowerInvariant() switch
+            {
+                ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" => "audio/mp4",
+                ".aac" => "audio/aac", ".ogg" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
+                ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
+                _ => "application/octet-stream"
+            };
+            e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+                File.OpenRead(full), 200, "OK", "Content-Type: " + mime + "\r\nAccess-Control-Allow-Origin: *");
+        }
+        catch
+        {
+            e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+                null, 404, "Not Found", "Content-Type: text/plain");
+        }
+    }
+
+    private async Task WriteTagsAsync(string fileKey, string title, string artist, string cover)
+    {
+        if (musicRoot is null) throw new InvalidOperationException("Сначала выбери папку с музыкой.");
+        string full = Path.GetFullPath(fileKey);
+        string root = Path.GetFullPath(musicRoot) + Path.DirectorySeparatorChar;
+        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+            throw new FileNotFoundException("Исходный аудиофайл не найден.");
+
+        using var file = TagLib.File.Create(full);
+        file.Tag.Title = title;
+        file.Tag.Performers = string.IsNullOrWhiteSpace(artist) ? Array.Empty<string>() : [artist];
+        if (!string.IsNullOrWhiteSpace(cover) && cover.StartsWith("data:", StringComparison.Ordinal))
+        {
+            int comma = cover.IndexOf(',');
+            if (comma < 0) throw new InvalidDataException("Некорректное изображение обложки.");
+            byte[] bytes = Convert.FromBase64String(cover[(comma + 1)..]);
+            string mime = cover[5..cover.IndexOf(';')];
+            file.Tag.Pictures = [new TagLib.Picture(new TagLib.ByteVector(bytes)) { MimeType = mime }];
+        }
+        else if (string.IsNullOrEmpty(cover))
+        {
+            file.Tag.Pictures = Array.Empty<TagLib.IPicture>();
+        }
+        file.Save();
+        await Task.CompletedTask;
+    }
+
+    private void Folder_Click(object sender, RoutedEventArgs e) => _ = PickMusicFolderAsync();
+
+    private async void Mini_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 is null) return;
+        if (miniMode) { await ExitMiniModeAsync(); return; }
         string playing = await Browser.CoreWebView2.ExecuteScriptAsync(
             "String(!!document.getElementById('mini') && !document.getElementById('mini').hidden)");
         if (!string.Equals(playing, "\"true\"", StringComparison.OrdinalIgnoreCase))
@@ -170,20 +346,14 @@ public partial class MainWindow : Window
                 "X-player", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-
         normalWidth = Width;
         normalHeight = Height;
         miniMode = true;
         await ApplyMiniPresentationAsync();
-
-        Width = 470;
-        Height = 176;
-        MinWidth = 470;
-        MaxWidth = 470;
-        MinHeight = 176;
-        MaxHeight = 176;
-        ResizeMode = ResizeMode.NoResize;
-        Topmost = true;
+        Width = 470; Height = 176; MinWidth = 470; MaxWidth = 470;
+        MinHeight = 176; MaxHeight = 176;
+        ResizeMode = ResizeMode.NoResize; Topmost = true;
+        FolderButton.Visibility = Visibility.Collapsed;
         MiniButton.Content = "ВЕРНУТЬ ПЛЕЕР";
     }
 
@@ -192,13 +362,11 @@ public partial class MainWindow : Window
         if (!miniMode) return;
         miniMode = false;
         await RemoveMiniPresentationAsync();
-
-        Topmost = false;
-        ResizeMode = ResizeMode.CanResize;
-        MinWidth = 900;
-        MinHeight = 650;
+        Topmost = false; ResizeMode = ResizeMode.CanResize;
+        MinWidth = 900; MinHeight = 650;
         Width = normalWidth > 0 ? normalWidth : 1080;
         Height = normalHeight > 0 ? normalHeight : 800;
+        FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
     }
 
@@ -207,15 +375,11 @@ public partial class MainWindow : Window
         if (Browser.CoreWebView2 is null) return;
         string? selector = e.Key switch
         {
-            Key.MediaPlayPause => "#pp",
-            Key.MediaNextTrack => "#next",
-            Key.MediaPreviousTrack => "#prev",
-            _ => null
+            Key.MediaPlayPause => "#pp", Key.MediaNextTrack => "#next",
+            Key.MediaPreviousTrack => "#prev", _ => null
         };
         if (selector is null) return;
-
         e.Handled = true;
-        await Browser.CoreWebView2.ExecuteScriptAsync(
-            $"document.querySelector('{selector}')?.click()");
+        await Browser.CoreWebView2.ExecuteScriptAsync($"document.querySelector('{selector}')?.click()");
     }
 }
