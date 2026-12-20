@@ -1,34 +1,42 @@
 # X-player for Windows
 
-X-player is the Windows desktop port of Kirich360's Rainy-player. The desktop app hosts the **original Rainy-player web application** from the repository root \`index.html\` inside Microsoft Edge WebView2. It does not reimplement the playback engine or replace the original UI with a second player.
+X-player is the Windows desktop port of Kirich360's Rainy-player. The desktop app hosts the **original Rainy-player web application** from the repository root \`index.html\` inside Microsoft Edge WebView2. The original playback engine, queue, playlists, equalizer, visualizer and player UI remain the source of truth.
 
-## Architecture
+## Windows desktop integration
 
-- Original Rainy-player HTML, CSS and JavaScript remain the source of truth.
-- WebView2 provides the Windows desktop runtime.
-- The original IndexedDB library is persisted in the X-player WebView2 profile under \`%LOCALAPPDATA%\\X-player\\WebView2\`.
-- The original JSZip backup feature is bundled locally.
-- Mini-player mode keeps the same WebView and audio elements alive, so playback, queue, EQ and seek state are shared instead of being recreated in a second window.
-- Windows media play/pause, next and previous keys are forwarded to the original player.
+- First launch requires choosing a music folder. The selected folder is remembered in \`%LOCALAPPDATA%\\X-player\\music-folder.txt\`.
+- X-player scans supported audio files in that folder and its subfolders: MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, WMA, APE and AIFF.
+- Audio is read from the chosen folder through WebView2 and stored in the original Rainy IndexedDB library for playback and playlists.
+- The track editor writes title, artist and embedded cover art back into the original audio file using TagLibSharp. Files must be writable.
+- The selected folder can be changed with the **ВЫБРАТЬ ПАПКУ** button.
+- Mini-player mode keeps the same WebView and audio elements alive, so playback, queue, EQ and seek state are shared.
+- Russian, English and Ukrainian interface languages are available.
+- The Windows executable has a generated silver X-player icon.
+
+## Storage
+
+The WebView2 profile and IndexedDB library are stored under \`%LOCALAPPDATA%\\X-player\\WebView2\`. Folder selection is stored separately. Changing the music folder replaces folder-managed entries from the previous folder; manually imported tracks remain in the library.
 
 ## Build
 
-Requirements: Windows 10/11, .NET 8 SDK, Node.js 20+, and Microsoft Edge WebView2 Runtime.
+Requirements: Windows 10/11, .NET 8 SDK, Node.js 20+, Python 3, and Microsoft Edge WebView2 Runtime.
 
 \`\`\`powershell
 npm install --no-save --package-lock=false jszip@3.10.1
 New-Item -ItemType Directory -Force desktop/X-player/www | Out-Null
 Copy-Item node_modules/jszip/dist/jszip.min.js desktop/X-player/www/jszip.min.js
+python -m pip install pillow cairosvg
+python desktop/X-player/build-icon.py
 dotnet publish desktop/X-player/X-player.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 \`\`\`
 
-The HTML and JSZip library are embedded into the executable and extracted to the app's local data folder on launch. The resulting Windows build remains a single EXE.
+The HTML, JSZip library and app icon are bundled into the Windows build. Microsoft Edge WebView2 Runtime is required on the target PC.
 
 ## Original player features retained
 
-The desktop port uses the original implementation, including local audio import, IndexedDB library, playlists, favorites, listening history, playback queue, shuffle/repeat, five-band EQ, presets, crossfade, speed control, visualizer, synchronized lyrics, themes, wallpaper/effects and backup/restore.
+The desktop port uses the original implementation, including local audio library, playlists, favorites, listening history, playback queue, shuffle/repeat, five-band EQ, presets, crossfade, speed control, visualizer, synchronized lyrics, themes and backup/restore.
 
-Android-only Capacitor services (device-wide media scan and Android notification integration) are not fabricated on Windows. Local files can be imported through the original file picker.
+Android-only Capacitor services (device-wide media scan and Android notification integration) are not fabricated on Windows.
 
 ## Attribution
 
