@@ -22,7 +22,7 @@ shadow = Image.new("RGBA", (N, N), (0, 0, 0, 0))
 ImageDraw.Draw(shadow).rounded_rectangle((25, 30, 487, 492), radius=112, fill=(0, 0, 0, 210))
 im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(16)))
 
-tile = gradient((464, 464), (31, 34, 40), (5, 7, 11))
+tile = gradient((N, N), (31, 34, 40), (5, 7, 11))
 mask = Image.new("L", (N, N), 0)
 ImageDraw.Draw(mask).rounded_rectangle((24, 24, 488, 488), radius=108, fill=255)
 im.alpha_composite(Image.composite(tile, Image.new("RGBA", (N, N)), mask))
@@ -67,13 +67,6 @@ im.alpha_composite(metal)
 d = ImageDraw.Draw(im)
 d.line(points + [points[0]], fill=(250, 252, 255, 230), width=4, joint="curve")
 d.line([(145, 144), (205, 144), (255, 210)], fill=(255, 255, 255, 135), width=3)
-
-# Center play glyph, a small dark glass inset with a silver edge.
-play = [(231, 211), (231, 301), (309, 256)]
-pd = ImageDraw.Draw(im)
-pd.polygon([(x+5, y+7) for x, y in play], fill=(0, 0, 0, 190))
-pd.polygon(play, fill=(22, 27, 35, 255), outline=(238, 243, 250, 255))
-pd.line([(239, 220), (239, 291)], fill=(135, 149, 166, 190), width=2)
 
 # Tiny restrained highlights, not decorative clutter.
 for cx, cy in [(111, 112), (397, 395)]:
