@@ -259,6 +259,7 @@ public partial class MainWindow : Window
         string[] extensions = [".mp3", ".flac", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
         int candidates = 0;
+        bool scanComplete = true;
         try
         {
             foreach (string path in Directory.EnumerateFiles(musicRoot, "*", options))
@@ -292,16 +293,20 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            scanComplete = false;
             errors.Add("Ошибка обхода папки: " + ex.Message);
             await LogAsync("ENUMERATION ERROR: " + ex);
         }
-        await LogAsync($"SCAN COMPLETE: candidates={candidates}, indexed={items.Count}, errors={errors.Count}, folder={musicRoot}");
-        PostMessage(new { type = "folder-index", root = musicRoot, items, scanErrors = errors, candidates });
+        await LogAsync($"SCAN COMPLETE: candidates={candidates}, indexed={items.Count}, errors={errors.Count}, complete={scanComplete}, folder={musicRoot}");
+        PostMessage(new { type = "folder-index", root = musicRoot, items, scanErrors = errors, candidates, scanComplete });
         FolderButton.Content = $"ТРЕКОВ: {items.Count}";
     }
 
+    private readonly SemaphoreSlim logGate = new(1, 1);
+
     private async Task LogAsync(string message)
     {
+        await logGate.WaitAsync();
         try
         {
             Directory.CreateDirectory(appDataRoot);
@@ -309,6 +314,10 @@ public partial class MainWindow : Window
                 $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}{Environment.NewLine}", Encoding.UTF8);
         }
         catch { }
+        finally
+        {
+            logGate.Release();
+        }
     }
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
@@ -421,7 +430,8 @@ public partial class MainWindow : Window
         await RemoveMiniPresentationAsync();
         Topmost = false; ResizeMode = ResizeMode.CanResize;
         MinWidth = 900; MinHeight = 650;
-        Width = normalWidth > 0 ? normalWidth : 1080;
+        MaxWidth = double.PositiveInfinity; MaxHeight = double.PositiveInfinity;
+        Width = normalWidth > 0 ? normalWidth : 1240;
         Height = normalHeight > 0 ? normalHeight : 800;
         FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
