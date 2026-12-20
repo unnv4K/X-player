@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     private readonly string diagnosticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player", "diagnostics.log");
     private double normalWidth;
     private double normalHeight;
+    private double normalLeft;
+    private double normalTop;
 
     public MainWindow() => InitializeComponent();
 
@@ -603,20 +605,22 @@ public partial class MainWindow : Window
         }
         normalWidth = Width;
         normalHeight = Height;
+        normalLeft = Left;
+        normalTop = Top;
         miniMode = true;
         await ApplyMiniPresentationAsync();
         Width = 500; Height = 124; MinWidth = 500; MaxWidth = 500;
         MinHeight = 124; MaxHeight = 124;
         HeaderBar.Visibility = Visibility.Collapsed;
         HeaderRow.Height = new GridLength(0);
-        WindowStyle = WindowStyle.None;
+        WindowStyle = System.Windows.WindowStyle.None;
         Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(17, 19, 21));
         ResizeMode = ResizeMode.NoResize; Topmost = true;
         Left = SystemParameters.WorkArea.Right - Width - 18;
         Top = SystemParameters.WorkArea.Bottom - Height - 18;
         FolderButton.Visibility = Visibility.Collapsed;
         MiniButton.Content = "ВЕРНУТЬ ПЛЕЕР";
-        ApplyRoundedMiniRegion();
+        Dispatcher.BeginInvoke(new Action(ApplyRoundedMiniRegion), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private async Task ExitMiniModeAsync()
@@ -626,7 +630,7 @@ public partial class MainWindow : Window
         await RemoveMiniPresentationAsync();
         Topmost = false; ResizeMode = ResizeMode.CanResize;
         ResetWindowRegion();
-        WindowStyle = WindowStyle.SingleBorderWindow;
+        WindowStyle = System.Windows.WindowStyle.SingleBorderWindow;
         HeaderBar.Visibility = Visibility.Visible;
         HeaderRow.Height = new GridLength(42);
         Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(11, 15, 22));
@@ -634,6 +638,8 @@ public partial class MainWindow : Window
         MaxWidth = double.PositiveInfinity; MaxHeight = double.PositiveInfinity;
         Width = normalWidth > 0 ? normalWidth : 1240;
         Height = normalHeight > 0 ? normalHeight : 800;
+        if (!double.IsNaN(normalLeft) && normalLeft != 0) Left = normalLeft;
+        if (!double.IsNaN(normalTop) && normalTop != 0) Top = normalTop;
         FolderButton.Visibility = Visibility.Visible;
         MiniButton.Content = "МИНИ-ПЛЕЕР";
     }
