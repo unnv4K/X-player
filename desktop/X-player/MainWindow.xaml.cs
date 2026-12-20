@@ -2,6 +2,7 @@ using Microsoft.Web.WebView2.Core;
 using System.IO;
 using System.Reflection;
 using System.Text.Json;
+using System.Text;
 using System.Windows;
 using System.Windows.Input;
 
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
     private bool miniMode;
     private bool folderPrompted;
     private bool folderDialogOpen;
+    private readonly string diagnosticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player", "diagnostics.log");
     private double normalWidth;
     private double normalHeight;
 
@@ -103,17 +105,28 @@ public partial class MainWindow : Window
             style.id = 'xplayer-desktop-style';
             style.textContent = [
               "html, body { min-height:100%; }",
-              "#app { max-width:620px !important; padding:18px !important; }",
+              "body { background:#090d14 !important; }",
+              "#app { width:min(100%,1180px) !important; max-width:1180px !important; padding:22px 26px !important; gap:16px !important; }",
+              ".top { padding:8px 4px 14px; border-bottom:1px solid #ffffff16; }",
+              ".top h1 { font-size:25px !important; letter-spacing:-.6px !important; }",
+              ".card { border-radius:18px !important; background:linear-gradient(145deg,#172131ee,#101722ee) !important; border-color:#ffffff18 !important; }",
+              ".tabs { max-width:560px; margin:0 auto; }",
+              "#pager { min-height:420px; }",
+              "#list,#list2 { overscroll-behavior:contain; }",
+              ".row { padding:8px 12px !important; border-radius:12px !important; }",
+              ".row:hover { background:#202c3c !important; }",
+              "#rain { opacity:.58; }",
+              "@media (min-width:1000px) { #app { min-height:100vh; } .pg { gap:16px; } .card { padding:18px 20px; } }",
               "#list, #list2 { overscroll-behavior:contain; }"
             ].join("\\n");
             document.head.appendChild(style);
           }
           document.title = 'X-player';
           const brand = document.querySelector('.top h1');
-          if (brand) brand.textContent = 'X-player';
+          if (brand) brand.innerHTML = '<span style="color:#e8edf5">X</span>-player <small style="font-size:10px;color:#8291a6;letter-spacing:1.2px;margin-left:8px">DESKTOP EDITION</small>';
           const welcome = document.querySelectorAll('#wel p');
           if (welcome[0]) welcome[0].textContent = 'Выбери папку с музыкой — X-player добавит треки в библиотеку.';
-          if (welcome[1]) welcome[1].textContent = 'Оригинальный Rainy-player: плейлисты, очередь, эквалайзер, визуализатор и тексты песен.';
+          if (welcome[1]) welcome[1].textContent = 'Форк Rainy-player: библиотека, плейлисты, очередь, эквалайзер, визуализатор и тексты песен — в полноценном Windows-интерфейсе.';
           if (welcome[2]) welcome[2].textContent = 'Теги и обложки можно сохранять прямо в аудиофайлы.';
           const start = document.getElementById('wstart');
           if (start) start.textContent = 'Начать';
@@ -177,6 +190,11 @@ public partial class MainWindow : Window
             {
                 await PickMusicFolderAsync();
             }
+            else if (type == "scan-report")
+            {
+                string message = root.TryGetProperty("message", out var msg) ? msg.GetString() ?? "" : "";
+                await LogAsync("WEB IMPORT: " + message);
+            }
             else if (type == "write-tags")
             {
                 string id = root.GetProperty("id").GetString() ?? "";
@@ -236,39 +254,58 @@ public partial class MainWindow : Window
     {
         if (musicRoot is null || Browser.CoreWebView2 is null) return;
         var items = new List<object>();
-        string[] extensions = [".mp3", ".flac", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
+        var errors = new List<string>();
+        string[] extensions = [".mp3", ".flac", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        foreach (string path in Directory.EnumerateFiles(musicRoot, "*", options))
+        int candidates = 0;
+        try
         {
-            if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
-            try
+            foreach (string path in Directory.EnumerateFiles(musicRoot, "*", options))
             {
-                var file = TagLib.File.Create(path);
-                string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
-                string title = string.IsNullOrWhiteSpace(file.Tag.Title)
-                    ? Path.GetFileNameWithoutExtension(path) : file.Tag.Title;
-                string artist = file.Tag.Performers?.FirstOrDefault() ?? "";
-                string cover = "";
-                var picture = file.Tag.Pictures?.FirstOrDefault();
-                if (picture is not null && picture.Data.Count > 0)
-                    cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
-                            Convert.ToBase64String(picture.Data.Data);
-                items.Add(new
+                if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
+                candidates++;
+                try
                 {
-                    fileKey = path,
-                    path = relative,
-                    title,
-                    artist,
-                    cover,
-                    duration = (int)Math.Max(0, file.Properties.Duration.TotalSeconds)
-                });
-                file.Dispose();
+                    using var file = TagLib.File.Create(path);
+                    string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
+                    string title = string.IsNullOrWhiteSpace(file.Tag.Title)
+                        ? Path.GetFileNameWithoutExtension(path) : file.Tag.Title;
+                    string artist = file.Tag.Performers?.FirstOrDefault() ?? "";
+                    string cover = "";
+                    var picture = file.Tag.Pictures?.FirstOrDefault();
+                    if (picture is not null && picture.Data.Count > 0)
+                        cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
+                                Convert.ToBase64String(picture.Data.Data);
+                    items.Add(new { fileKey = path, path = relative, title, artist, cover,
+                        duration = (int)Math.Max(0, file.Properties.Duration.TotalSeconds) });
+                }
+                catch (Exception ex)
+                {
+                    string line = Path.GetFileName(path) + " | " + ex.GetType().Name + ": " + ex.Message;
+                    errors.Add(line);
+                    await LogAsync("SCAN ERROR: " + path + " | " + ex);
+                }
             }
-            catch { }
         }
-        PostMessage(new { type = "folder-index", root = musicRoot, items });
-        FolderButton.Content = "ПАПКА ВЫБРАНА";
-        await Task.CompletedTask;
+        catch (Exception ex)
+        {
+            errors.Add("Ошибка обхода папки: " + ex.Message);
+            await LogAsync("ENUMERATION ERROR: " + ex);
+        }
+        await LogAsync($"SCAN COMPLETE: candidates={candidates}, indexed={items.Count}, errors={errors.Count}, folder={musicRoot}");
+        PostMessage(new { type = "folder-index", root = musicRoot, items, scanErrors = errors, candidates });
+        FolderButton.Content = $"ТРЕКОВ: {items.Count}";
+    }
+
+    private async Task LogAsync(string message)
+    {
+        try
+        {
+            Directory.CreateDirectory(appDataRoot);
+            await File.AppendAllTextAsync(diagnosticsPath,
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}{Environment.NewLine}", Encoding.UTF8);
+        }
+        catch { }
     }
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
@@ -293,7 +330,7 @@ public partial class MainWindow : Window
             {
                 ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" => "audio/mp4",
                 ".aac" => "audio/aac", ".ogg" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
-                ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
+                ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff", ".m4b" => "audio/mp4", ".oga" => "audio/ogg",
                 _ => "application/octet-stream"
             };
             e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
