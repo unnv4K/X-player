@@ -74,5 +74,5 @@ for cx, cy in [(111, 112), (397, 395)]:
     d.line((cx, cy-9, cx, cy+9), fill=(240, 245, 252, 190), width=2)
     d.ellipse((cx-2, cy-2, cx+2, cy+2), fill=(255, 255, 255, 255))
 
-im.save(root / "app.ico", format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+im.save(root / "xplayer-app.ico", format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 im.resize((512, 512), Image.Resampling.LANCZOS).save(root / "icon-preview.png", optimize=True)
