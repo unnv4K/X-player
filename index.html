@@ -1834,7 +1834,7 @@ async function importFolderIndex(data){
  for(const item of items){
   try{
    let t=tracks.find(x=>x.fileKey===item.fileKey);
-   const url='/music/'+String(item.path).split('/').map(encodeURIComponent).join('/');
+   const url=(data.mediaBaseUrl||'')+'/music/'+String(item.path).split('/').map(encodeURIComponent).join('/');
    dbg('MEDIA FETCH START',url);
    const response=await fetch(url,{cache:'no-store'});
    if(!response.ok)throw new Error('HTTP '+response.status+' '+response.statusText+' for '+url);
