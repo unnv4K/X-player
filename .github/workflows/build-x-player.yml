@@ -29,7 +29,7 @@ jobs:
         shell: pwsh
       - name: Generate application icon
         run: |
-          python -m pip install --disable-pip-version-check pillow cairosvg
+          python -m pip install --disable-pip-version-check pillow
           python desktop/X-player/build-icon.py
         shell: pwsh
       - name: Setup .NET
