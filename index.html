@@ -376,7 +376,7 @@ html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
 <section class="pg" id="pgS"><div class="sr" id="qw"><i data-i="search"></i><input id="q" type="search" placeholder="Поиск по названию…"><button class="sx" type="button" tabindex="-1" hidden data-i="close"></button></div><div id="head1"></div><div class="cr"><div id="cnt"></div><button id="sortb"><i data-i="sort"></i><span id="sortl"></span></button></div><div id="list" class="lst"></div></section>
 <section class="pg" id="pgP"><div class="bar"><input id="file" type="file" accept="audio/*" multiple hidden><button id="newpl" hidden><i data-i="plus"></i> Плейлист</button></div><div class="sr" id="qw2"><i data-i="search"></i><input id="q2" type="search" placeholder="Поиск по названию…"><button class="sx" type="button" tabindex="-1" hidden data-i="close"></button></div><div id="head"></div><div id="cnt2"></div><div id="list2" class="lst"></div></section>
 </div></div>
-  <div id="mini" hidden><div id="mview"><div id="mtrack"><div class="mc"><div class="th" id="mcov0"></div><div class="nm"><div class="n" id="mt0"></div><div class="ar" id="ma0"></div></div></div><div class="mc"><div class="th" id="mcov"></div><div class="nm"><div class="n" id="mt"></div><div class="ar" id="ma"></div></div></div><div class="mc"><div class="th" id="mcov2"></div><div class="nm"><div class="n" id="mt2"></div><div class="ar" id="ma2"></div></div></div></div></div><button id="mfav" data-i="heart"></button><button id="mpp" data-i="play"></button><button id="mnx" data-i="next"></button><div id="mp"></div></div>
+  <div id="mini" hidden><div id="mview"><div id="mtrack"><div class="mc"><div class="th" id="mcov0"></div><div class="nm"><div class="n" id="mt0"></div><div class="ar" id="ma0"></div></div></div><div class="mc"><div class="th" id="mcov"></div><div class="nm"><div class="n" id="mt"></div><div class="ar" id="ma"></div></div></div><div class="mc"><div class="th" id="mcov2"></div><div class="nm"><div class="n" id="mt2"></div><div class="ar" id="ma2"></div></div></div></div></div><button id="mfav" data-i="heart" title="В избранное"></button><button id="mshuf" data-i="shuffle" title="Перемешивание"></button><button id="mpp" data-i="play" title="Пауза / воспроизведение"></button><button id="mnx" data-i="next" title="Следующий трек"></button><button id="mrep" data-i="repeat" title="Повтор"></button><div id="mp"></div></div>
 </div>
 <audio id="au" preload="auto"></audio><audio id="au2" preload="auto"></audio>
 <div id="fp" hidden><div class="fpin">
@@ -698,8 +698,15 @@ const sEnd=()=>{if(!drag)return;drag=false;if(au.duration)au.currentTime=sk.valu
 sk.onpointerdown=sStart;sk.oninput=()=>{sStart();if(au.duration)$('#cu').textContent=fmt(sk.value/1000*au.duration)};
 sk.onchange=sEnd;sk.onpointerup=sEnd;sk.onpointercancel=sEnd;
 $('#vol').oninput=e=>{vol=+e.target.value;au.volume=au2.volume=vol;LS.s('vol',vol)};
-$('#shuf').onclick=e=>{shuf=!shuf;e.currentTarget.classList.toggle('on',shuf)};
-$('#rep').onclick=e=>{rep=(rep+1)%3;const b=e.currentTarget;b.innerHTML=ic(rep==2?'repeat1':'repeat');b.classList.toggle('on',rep>0)};
+function syncPlaybackModes(){
+ for(const id of ['shuf','mshuf']){const b=$('#'+id);if(b)b.classList.toggle('on',shuf)}
+ for(const id of ['rep','mrep']){const b=$('#'+id);if(!b)continue;b.innerHTML=ic(rep===2?'repeat1':'repeat');b.classList.toggle('on',rep>0);b.title=rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор трека'}
+}
+function toggleShuffle(){shuf=!shuf;syncPlaybackModes();toast(shuf?'Перемешивание включено':'Перемешивание выключено')}
+function toggleRepeat(){rep=(rep+1)%3;syncPlaybackModes();toast(rep===0?'Повтор выключен':rep===1?'Повтор списка':'Повтор текущего трека')}
+$('#shuf').onclick=toggleShuffle;$('#rep').onclick=toggleRepeat;
+$('#mshuf').onclick=toggleShuffle;$('#mrep').onclick=toggleRepeat;
+syncPlaybackModes();
 if('mediaSession'in navigator){const m=navigator.mediaSession;
  m.setActionHandler('play',toggle);m.setActionHandler('pause',toggle);m.setActionHandler('previoustrack',prev);m.setActionHandler('nexttrack',()=>next(false));
  try{m.setActionHandler('seekto',e=>seekAbs(e.seekTime))}catch(_){}}
@@ -725,7 +732,7 @@ const applyS=()=>{$('#rain').style.display=S.rain?'':'none';document.body.classL
 let wl;async function wake(on){try{const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Bg;if(B){B.awake({on:!!(on&&S.wake)});return}if(on&&S.wake&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){await wl.release();wl=null}}catch(_){}}
 function sortBy(a,m){const b=[...a],c=f=>b.sort((x,y)=>f(x).localeCompare(f(y)));
  return m==='name'?c(t=>t.name):m==='artist'?c(t=>t.artist||'\uffff'):m==='dateOld'?b.sort((x,y)=>(x.added||0)-(y.added||0)):b.sort((x,y)=>(y.added||0)-(x.added||0))}
-function sorted(){return sortBy(tracks.filter(t=>!t.hidden&&!t.short),S.sort)}
+function sorted(){const all=tracks.filter(t=>!t.hidden&&!t.short);return S.sort==='reverse'?sortBy(all,'dateNew').reverse():sortBy(all,S.sort)}
 const mixc=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function applyCust(){const r=document.documentElement.style;
  if(themes[ti]!=='custom'){['--bg','--ac','--ac2','--card','--tx','--mu','--ln'].forEach(k=>r.removeProperty(k));return}
@@ -1189,7 +1196,7 @@ function navS(dir,fn){const p=$('#pgS');
 function qReset(){$('#q').value='';query='';$('#qw .sx').hidden=true}
 function renderS(){
  const l=$('#list'),h=$('#head1');l.innerHTML='';h.innerHTML='';l.onscroll=null;
- $('#sortl').textContent={dateNew:'Новые',dateOld:'Старые',name:'А–Я',artist:'Артист'}[S.sort];
+ $('#sortl').textContent={dateNew:'Новые',dateOld:'Старые',reverse:'Обратно',name:'А–Я',artist:'Артист'}[S.sort]||'Новые';
  const grouped=S.group!=='none',full0=sorted();
  if(grouped&&grp===null){
   const m=new Map();for(const t of full0){const k=gKey(t);let g=m.get(k);if(!g){g={k,name:gName(t),list:[]};m.set(k,g)}g.list.push(t)}
@@ -1229,7 +1236,7 @@ function openPlSort(a,p){
  const dr=btn('Перетаскивать треки',()=>{closePop();setTimeout(()=>{const cu=listFor(p.id).map(t=>t.id);p.ids=[...cu,...p.ids.filter(x=>!cu.includes(x))];p.sort='manual';savePl();editOrder=true;renderP()},200)});
  dr.className='opt dr';box.append(dr)}
 function openSortS(a){
- const O=[['dateNew','По дате: новые сверху'],['dateOld','По дате: старые сверху'],['name','По названию'],['artist','По исполнителю']],
+ const O=[['dateNew','По дате: новые сверху'],['dateOld','По дате: старые сверху'],['reverse','Обратный порядок'],['name','По названию'],['artist','По исполнителю']],
   G=[['none','Без группировки'],['folder','По папкам'],['artist','По артистам'],['album','По альбомам']];
  const pp=popAt(a,'<div class="ph">Порядок песен</div><div class="opts"></div><div class="ph" style="margin-top:10px">Группировать</div><div class="opts"></div>'),bs=pp.querySelectorAll('.opts');
  O.forEach(([v,t])=>{const b=btn(t,()=>{S.sort=v;saveS();render();[...bs[0].children].forEach(x=>x.classList.toggle('on',x===b));setTimeout(closePop,260)});b.className='opt'+(S.sort===v?' on':'');bs[0].append(b)});
