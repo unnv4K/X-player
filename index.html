@@ -66,7 +66,7 @@ input[type=range]{flex:1;accent-color:var(--ac);height:28px}
 .cv{position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;margin-top:8px;cursor:pointer}
 .cv input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0}
 #ec{width:72px;height:72px;font-size:28px}
-#mini{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--ac2);border-radius:18px;padding:6px 6px 6px 8px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 14px var(--ac2)}
+#mini{display:flex;align-items:center;gap:6px;background:linear-gradient(145deg,rgba(246,250,252,.78),rgba(164,181,190,.48));border:1px solid rgba(255,255,255,.82);border-radius:18px;padding:6px 6px 6px 8px;cursor:pointer;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(86,105,115,.14),0 10px 26px rgba(0,0,0,.2)}
 #mini button{border:0;background:none;font-size:20px;padding:8px}
 #mini .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fp{position:fixed;inset:0;z-index:4;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -410,7 +410,7 @@ html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
 #mini #mrestore{margin-left:2px!important}
 
 /* Keep the default track glyph visible when a file has no embedded cover */
-#mini #mcov{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(154,166,174,.58))!important;color:#34414a!important;font-family:"Segoe UI Emoji",system-ui,sans-serif!important;font-size:23px!important;line-height:1!important;border:1px solid rgba(255,255,255,.78)!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.14)!important}
+#mini #mcov{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background-color:rgba(235,242,246,.72)!important;color:#202b31!important;font-family:"Segoe UI Emoji",system-ui,sans-serif!important;font-size:24px!important;line-height:1!important;border:1px solid rgba(255,255,255,.94)!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.96),0 2px 7px rgba(39,53,61,.18)!important}#mini #mcov.no-cover{background:linear-gradient(145deg,#f8fbfc,#aab9c1)!important}
 </style></head><body>
 <div id="wp" hidden></div><div id="glow"></div><div id="rain"><div class="rw" id="rw1"><div class="rl" id="rl1"></div></div><div class="rw" id="rw2"><div class="rl" id="rl2"></div></div></div>
 <div id="app">
@@ -647,6 +647,7 @@ function fx(){if(document.hidden&&duck<1)duck=1;if(!gn||xo.on)return;const L=S.x
 function initAudio(){if(ac||(window._ng&&document.hidden))return;window._ng=false;try{ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=128;fd=new Uint8Array(an.frequencyBinCount);
  const s=ac.createMediaElementSource(au);gn=ac.createGain();s.connect(gn);let pn=gn;eqF=[60,230,910,3600,14000].map((fr,i)=>{const f=ac.createBiquadFilter();f.type=i==0?'lowshelf':i==4?'highshelf':'peaking';f.frequency.value=fr;f.Q.value=1;pn.connect(f);pn=f;return f});pn.connect(an);an.connect(ac.destination);applyEq();try{const s2=ac.createMediaElementSource(au2);gi=ac.createGain();gi.gain.value=0;s2.connect(gi);gi.connect(eqF[0])}catch(_){gi=null}}catch(_){an=null}}
 function thumb(el,t){
+ el.classList.toggle('no-cover',!t.cover);
  if(t.cover&&el.id==='cov'){const im=new Image();im.src=t.cover;
   const set=()=>{if(curT&&curT.cover===t.cover){el.style.backgroundImage='url('+t.cover+')';el.innerHTML=''}};
   if(im.decode)im.decode().then(set,set);else im.onload=set;return}
