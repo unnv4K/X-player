@@ -1835,9 +1835,11 @@ async function importFolderIndex(data){
   try{
    let t=tracks.find(x=>x.fileKey===item.fileKey);
    const url='/music/'+String(item.path).split('/').map(encodeURIComponent).join('/');
-   const response=await fetch(url);
-   if(!response.ok)throw new Error('HTTP '+response.status);
+   dbg('MEDIA FETCH START',url);
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status+' '+response.statusText+' for '+url);
    const blob=await response.blob();
+   dbg('MEDIA FETCH OK',url,'status='+response.status,'bytes='+blob.size,'type='+blob.type);
    if(t){
     if(item.tagReadOk!==false){
     t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
@@ -1850,7 +1852,7 @@ async function importFolderIndex(data){
       musicPath:item.path,folderRoot:root,folderManaged:true};
     t.id=await rq(st('readwrite').add(t));tracks.push(t);added++;
    }
-  }catch(err){failed++;importErrors.push(String(item.path)+': '+(err?.message||err));}
+  }catch(err){failed++;const detail=(err?.stack||err?.message||String(err));dbg('MEDIA FETCH ERROR',item.path,detail);importErrors.push(String(item.path)+': '+detail);}
  }
  if(importErrors.length&&window.chrome?.webview)window.chrome.webview.postMessage({type:'scan-report',message:importErrors.join(' || ')});
  render();
