@@ -15,12 +15,16 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="X-PLAYER" Foreground="#F1F4F8" FontSize="13" FontWeight="SemiBold"/>
                     <TextBlock Text="  ·  RAINY DESKTOP PORT" Foreground="#8190A5" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
-                <Button x:Name="MiniButton" Grid.Column="1" Content="МИНИ-ПЛЕЕР" Click="Mini_Click"
+                <Button x:Name="FolderButton" Grid.Column="1" Content="ВЫБРАТЬ ПАПКУ" Click="Folder_Click"
+                        Margin="0,0,8,0" Padding="12,5" Foreground="#E8EDF5" Background="#263246"
+                        BorderBrush="#46566D" BorderThickness="1" Cursor="Hand"/>
+                <Button x:Name="MiniButton" Grid.Column="2" Content="МИНИ-ПЛЕЕР" Click="Mini_Click"
                         Padding="12,5" Foreground="#E8EDF5" Background="#263246"
                         BorderBrush="#46566D" BorderThickness="1" Cursor="Hand"/>
             </Grid>
