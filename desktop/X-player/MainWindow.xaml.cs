@@ -1,5 +1,6 @@
 using Microsoft.Web.WebView2.Core;
 using System.IO;
+using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text;
@@ -213,7 +214,7 @@ public partial class MainWindow : Window
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { await LogAsync("WEB MESSAGE ERROR: " + ex); }
     }
 
     private void PostMessage(object payload)
@@ -371,6 +372,13 @@ public partial class MainWindow : Window
     }
 
     private void Folder_Click(object sender, RoutedEventArgs e) => _ = PickMusicFolderAsync();
+
+    private async void Debug_Click(object sender, RoutedEventArgs e)
+    {
+        await LogAsync("DIAGNOSTICS OPENED");
+        if (!File.Exists(diagnosticsPath)) await File.WriteAllTextAsync(diagnosticsPath, "X-player diagnostics" + Environment.NewLine);
+        Process.Start(new ProcessStartInfo { FileName = diagnosticsPath, UseShellExecute = true });
+    }
 
     private async void Mini_Click(object sender, RoutedEventArgs e)
     {
