@@ -379,6 +379,13 @@ button:active{transform:scale(.94);transition-duration:.09s,.25s,.25s,.25s}
 html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
 .ll{transition:color .5s var(--lz),opacity .5s var(--lz),transform .55s var(--lz),-webkit-text-stroke-width .5s var(--lz)}
 .sw i{background-origin:border-box!important;background-clip:border-box!important;background-repeat:no-repeat!important;box-sizing:border-box;width:34px;height:34px}
+
+/* X-player desktop control polish */
+.ctl{gap:5px!important}
+.ctl>button{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.ctl>.big{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;border-radius:14px!important;font-size:23px!important;box-shadow:0 4px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.ctl>#shuf.on,.ctl>#rep.on{color:#f4f7f9!important;background:linear-gradient(145deg,#596873,#303b42)!important;border:1px solid rgba(255,255,255,.62)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px rgba(125,143,153,.22),0 4px 12px rgba(0,0,0,.22)!important}
+.ctl>#shuf:not(.on),.ctl>#rep:not(.on){background:rgba(255,255,255,.035)!important}
 </style></head><body>
 <div id="wp" hidden></div><div id="glow"></div><div id="rain"><div class="rw" id="rw1"><div class="rl" id="rl1"></div></div><div class="rw" id="rw2"><div class="rl" id="rl2"></div></div></div>
 <div id="app">
@@ -398,7 +405,7 @@ html.nt *,html.nt *::before,html.nt *::after{transition:none!important}
     <div class="np"><div class="trow"><button id="padd" data-i="listplus"></button><div class="tt"><p id="title">Выбери трек</p><p id="sub"></p><p class="hint"><i data-i="edit"></i> нажми, чтобы изменить</p></div><button id="fav" data-i="heart"></button></div></div>
     <canvas id="vis"></canvas>
     <div class="tm"><span id="cu">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="du">0:00</span></div>
-    <div class="ctl"><button id="shuf" data-i="shuffle"></button><button id="prev" data-i="prev" title="Предыдущий трек" aria-label="Предыдущий трек"></button><button id="sbk"></button><button id="pp" class="big" data-i="play"></button><button id="sfw"></button><button id="next" data-i="next"></button><button id="rep" data-i="repeat"></button></div>
+    <div class="ctl"><button id="prev" data-i="prev" title="Предыдущий трек" aria-label="Предыдущий трек"></button><button id="shuf" data-i="shuffle" title="Перемешивание выключено" aria-label="Перемешивание"></button><button id="sbk"></button><button id="pp" class="big" data-i="play"></button><button id="sfw"></button><button id="next" data-i="next"></button><button id="rep" data-i="repeat"></button></div>
     <div class="tm"><span data-i="volume" style="display:flex"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="1"></div>
   </div>
 </div></div>
