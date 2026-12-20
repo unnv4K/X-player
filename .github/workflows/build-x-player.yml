@@ -1,4 +1,4 @@
-name: Build X-player (Windows) # Windows desktop port
+name: Build X-player (Windows) # Windows desktop port; icon generator validation fix
 
 on:
   push:
