@@ -3,6 +3,7 @@ name: Build X-player (Windows)
 on:
   push:
     paths:
+      - "index.html"
       - "desktop/X-player/**"
       - ".github/workflows/build-x-player.yml"
   workflow_dispatch:
@@ -16,6 +17,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare original player backup dependency
+        run: |
+          npm install --no-save --package-lock=false jszip@3.10.1
+          New-Item -ItemType Directory -Force desktop/X-player/www | Out-Null
+          Copy-Item node_modules/jszip/dist/jszip.min.js desktop/X-player/www/jszip.min.js
+        shell: pwsh
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -26,6 +37,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: X-player-Windows-x64
-          path: publish/
+          path: publish/X-player.exe
           if-no-files-found: error
           retention-days: 30
