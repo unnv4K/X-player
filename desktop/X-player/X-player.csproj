@@ -9,7 +9,7 @@
     <AssemblyName>X-player</AssemblyName>
     <RootNamespace>XPlayer</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationIcon>xplayer-app.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
   </PropertyGroup>
@@ -18,7 +18,7 @@
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="app.ico" />
+    <Resource Include="xplayer-app.ico" />
     <EmbeddedResource Include="../../index.html" LogicalName="XPlayer.Assets.index.html" />
     <EmbeddedResource Include="www/jszip.min.js" LogicalName="XPlayer.Assets.jszip.min.js" />
   </ItemGroup>
