@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text;
+using System.Net;
+using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Input;
 
@@ -15,6 +17,8 @@ public partial class MainWindow : Window
     private readonly string appDataRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player");
     private string? musicRoot;
+    private TcpListener? mediaServer;
+    private int mediaServerPort;
     private bool miniMode;
     private bool folderPrompted;
     private bool folderDialogOpen;
@@ -54,6 +58,7 @@ public partial class MainWindow : Window
                 string candidate = (await File.ReadAllTextAsync(saved)).Trim();
                 if (Directory.Exists(candidate)) musicRoot = candidate;
             }
+            await StartMediaServerAsync();
             Browser.Source = new Uri($"https://{VirtualHost}/index.html");
         }
         catch (Exception ex)
@@ -305,7 +310,7 @@ public partial class MainWindow : Window
             await LogAsync("ENUMERATION ERROR: " + ex);
         }
         await LogAsync($"SCAN COMPLETE: candidates={candidates}, indexed={items.Count}, errors={errors.Count}, complete={scanComplete}, folder={musicRoot}");
-        PostMessage(new { type = "folder-index", root = musicRoot, items, scanErrors = errors, candidates, scanComplete });
+        PostMessage(new { type = "folder-index", root = musicRoot, mediaBaseUrl = $"http://127.0.0.1:{mediaServerPort}", items, scanErrors = errors, candidates, scanComplete });
         FolderButton.Content = $"ТРЕКОВ: {items.Count}";
     }
 
@@ -348,6 +353,109 @@ public partial class MainWindow : Window
             return stream.Read(signature) == 3 && signature.SequenceEqual("ID3"u8);
         }
         catch { return false; }
+    }
+
+    private async Task StartMediaServerAsync()
+    {
+        if (mediaServer is not null) return;
+        mediaServer = new TcpListener(IPAddress.Loopback, 0);
+        mediaServer.Start();
+        mediaServerPort = ((IPEndPoint)mediaServer.LocalEndpoint).Port;
+        await LogAsync($"MEDIA SERVER STARTED: http://127.0.0.1:{mediaServerPort}/");
+        _ = Task.Run(async () =>
+        {
+            while (mediaServer is not null)
+            {
+                try
+                {
+                    var client = await mediaServer.AcceptTcpClientAsync();
+                    _ = Task.Run(() => HandleMediaClientAsync(client));
+                }
+                catch (ObjectDisposedException) { break; }
+                catch (Exception ex) { await LogAsync("MEDIA SERVER ACCEPT ERROR: " + ex); }
+            }
+        });
+    }
+
+    private async Task HandleMediaClientAsync(TcpClient client)
+    {
+        using (client)
+        {
+            try
+            {
+                NetworkStream net = client.GetStream();
+                using var headerBuffer = new MemoryStream();
+                byte[] chunk = new byte[2048];
+                while (headerBuffer.Length < 16384)
+                {
+                    int read = await net.ReadAsync(chunk);
+                    if (read == 0) return;
+                    headerBuffer.Write(chunk, 0, read);
+                    string probe = Encoding.ASCII.GetString(headerBuffer.ToArray());
+                    if (probe.Contains("\\r\\n\\r\\n", StringComparison.Ordinal)) break;
+                }
+                string headers = Encoding.ASCII.GetString(headerBuffer.ToArray());
+                string requestLine = headers.Split("\\r\\n", 2)[0];
+                string[] parts = requestLine.Split(' ', 3);
+                if (parts.Length < 2) return;
+                string method = parts[0].ToUpperInvariant();
+                string target = parts[1];
+                const string cors = "Access-Control-Allow-Origin: https://xplayer.local\\r\\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\\r\\nVary: Origin\\r\\n";
+                if (method == "OPTIONS")
+                {
+                    byte[] empty = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\\r\\n" + cors + "Content-Length: 0\\r\\nConnection: close\\r\\n\\r\\n");
+                    await net.WriteAsync(empty);
+                    return;
+                }
+                if (method != "GET" && method != "HEAD")
+                {
+                    await WriteMediaErrorAsync(net, 405, "Method Not Allowed", cors);
+                    return;
+                }
+                string path = Uri.UnescapeDataString(target.Split('?', 2)[0]).TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                if (!path.StartsWith("music" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || musicRoot is null)
+                {
+                    await WriteMediaErrorAsync(net, 404, "Not Found", cors);
+                    return;
+                }
+                string relative = path[("music" + Path.DirectorySeparatorChar).Length..];
+                string full = Path.GetFullPath(Path.Combine(musicRoot, relative));
+                string check = Path.GetRelativePath(musicRoot, full);
+                if (check == ".." || check.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(check) || !File.Exists(full))
+                {
+                    await WriteMediaErrorAsync(net, 404, "Not Found", cors);
+                    await LogAsync($"MEDIA SERVER 404: {target}; root={musicRoot}");
+                    return;
+                }
+                var info = new FileInfo(full);
+                string mime = HasId3Header(full) ? "audio/mpeg" : Path.GetExtension(full).ToLowerInvariant() switch
+                {
+                    ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" or ".m4b" => "audio/mp4",
+                    ".aac" => "audio/aac", ".ogg" or ".oga" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
+                    ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
+                    _ => "application/octet-stream"
+                };
+                string responseHeaders = "HTTP/1.1 200 OK\\r\\n" + cors +
+                    "Content-Type: " + mime + "\\r\\nContent-Length: " + info.Length +
+                    "\\r\\nAccept-Ranges: none\\r\\nCache-Control: no-store\\r\\nConnection: close\\r\\n\\r\\n";
+                await net.WriteAsync(Encoding.ASCII.GetBytes(responseHeaders));
+                if (method == "GET")
+                {
+                    await using var file = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 65536, true);
+                    await file.CopyToAsync(net);
+                }
+                await LogAsync($"MEDIA SERVER 200: {full}; bytes={info.Length}; mime={mime}");
+            }
+            catch (Exception ex) { await LogAsync("MEDIA SERVER REQUEST ERROR: " + ex); }
+        }
+    }
+
+    private static async Task WriteMediaErrorAsync(NetworkStream net, int status, string message, string cors)
+    {
+        byte[] body = Encoding.UTF8.GetBytes(message);
+        string response = $"HTTP/1.1 {status} {message}\\r\\n{cors}Content-Type: text/plain; charset=utf-8\\r\\nContent-Length: {body.Length}\\r\\nConnection: close\\r\\n\\r\\n";
+        await net.WriteAsync(Encoding.ASCII.GetBytes(response));
+        await net.WriteAsync(body);
     }
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
