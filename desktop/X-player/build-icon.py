@@ -1,51 +1,85 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
+import math
 
 root = Path(__file__).parent
-n = 512
-im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-draw = ImageDraw.Draw(im)
+N = 512
 
-# Soft shadow and dark rounded glass tile.
-shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
-sd = ImageDraw.Draw(shadow)
-sd.rounded_rectangle((24, 30, 488, 494), radius=112, fill=(0, 0, 0, 170))
-shadow = shadow.filter(ImageFilter.GaussianBlur(12))
-im.alpha_composite(shadow)
-draw = ImageDraw.Draw(im)
-for y in range(24, 489):
-    t = (y - 24) / 465
-    c = tuple(round(a + (b-a)*t) for a,b in zip((39,53,72),(7,12,20))) + (255,)
-    draw.line((24, y, 488, y), fill=c)
-draw.rounded_rectangle((24,24,488,488), radius=108, outline=(113,130,151,255), width=8)
+def gradient(size, top, bottom, horizontal=False):
+    w, h = size
+    im = Image.new("RGBA", size)
+    p = im.load()
+    span = max(1, w - 1 if horizontal else h - 1)
+    for y in range(h):
+        for x in range(w):
+            t = (x if horizontal else y) / span
+            p[x, y] = tuple(round(top[i] * (1-t) + bottom[i] * t) for i in range(3)) + (255,)
+    return im
 
-# Vinyl grooves.
-draw.ellipse((76,76,436,436), fill=(17,26,39,255), outline=(105,122,144,255), width=7)
-draw.ellipse((105,105,407,407), outline=(54,70,91,255), width=4)
-draw.ellipse((134,134,378,378), outline=(40,56,77,255), width=3)
+# Deep graphite tile with a restrained brushed-metal rim.
+im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+shadow = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+ImageDraw.Draw(shadow).rounded_rectangle((25, 30, 487, 492), radius=112, fill=(0, 0, 0, 210))
+im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(16)))
 
-# Metallic X with a vertical silver gradient.
-mask = Image.new("L", (n,n), 0)
-md = ImageDraw.Draw(mask)
-points = [(168,151),(225,151),(282,221),(339,151),(396,151),(311,256),
-          (396,361),(339,361),(282,291),(225,361),(168,361),(253,256)]
-md.polygon(points, fill=255)
-metal = Image.new("RGBA", (n,n), (0,0,0,0))
-pix = metal.load()
-stops = [(0,(248,251,255)),(.35,(139,154,173)),(.62,(229,236,245)),(1,(82,99,120))]
-for y in range(n):
-    t=y/(n-1)
-    for x in range(n):
-        for k in range(len(stops)-1):
-            if stops[k][0] <= t <= stops[k+1][0]:
-                a,ca=stops[k]; b,cb=stops[k+1]
-                q=(t-a)/(b-a)
-                col=tuple(round(ca[j]+(cb[j]-ca[j])*q) for j in range(3))+(255,)
-                pix[x,y]=col
-                break
-metal.putalpha(mask)
+tile = gradient((464, 464), (31, 34, 40), (5, 7, 11))
+mask = Image.new("L", (N, N), 0)
+ImageDraw.Draw(mask).rounded_rectangle((24, 24, 488, 488), radius=108, fill=255)
+im.alpha_composite(Image.composite(tile, Image.new("RGBA", (N, N)), mask))
+
+# Subtle inner sheen and metallic outer frame.
+shine = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+sd = ImageDraw.Draw(shine)
+sd.rounded_rectangle((31, 31, 481, 481), radius=100, outline=(255, 255, 255, 28), width=3)
+sd.arc((48, 42, 464, 458), 198, 342, fill=(210, 220, 232, 38), width=3)
+im.alpha_composite(shine.filter(ImageFilter.GaussianBlur(1)))
+d = ImageDraw.Draw(im)
+d.rounded_rectangle((24, 24, 488, 488), radius=108, outline=(155, 166, 181, 235), width=5)
+d.rounded_rectangle((32, 32, 480, 480), radius=100, outline=(255, 255, 255, 38), width=2)
+
+# Low-contrast equalizer bars in the background.
+for i, height in enumerate([86, 128, 104, 70, 116, 145, 98, 76]):
+    x = 94 + i * 42
+    y = 292 - height // 2
+    d.rounded_rectangle((x, y, x + 17, y + height), radius=8, fill=(150, 164, 181, 32))
+
+# Metallic orbital ring behind the mark.
+ring = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+rd = ImageDraw.Draw(ring)
+rd.ellipse((91, 91, 421, 421), outline=(0, 0, 0, 190), width=22)
+rd.ellipse((91, 91, 421, 421), outline=(119, 133, 151, 175), width=10)
+rd.arc((91, 91, 421, 421), 205, 325, fill=(245, 249, 255, 220), width=5)
+rd.arc((91, 91, 421, 421), 25, 145, fill=(74, 86, 103, 210), width=5)
+im.alpha_composite(ring.filter(ImageFilter.GaussianBlur(1)))
+
+# Bold chrome X, with a dark extrusion and a bright bevel.
+points = [(139, 137), (208, 137), (256, 202), (304, 137), (373, 137),
+          (291, 256), (373, 375), (304, 375), (256, 310), (208, 375),
+          (139, 375), (221, 256)]
+xmask = Image.new("L", (N, N), 0)
+ImageDraw.Draw(xmask).polygon(points, fill=255)
+extrude = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+ImageDraw.Draw(extrude).polygon([(x+7, y+10) for x, y in points], fill=(0, 0, 0, 220))
+im.alpha_composite(extrude.filter(ImageFilter.GaussianBlur(7)))
+metal = gradient((N, N), (244, 248, 255), (76, 89, 107))
+metal.putalpha(xmask)
 im.alpha_composite(metal)
-draw = ImageDraw.Draw(im)
-draw.ellipse((234,234,278,278), fill=(215,224,235,255), outline=(245,248,252,255), width=2)
-draw.ellipse((248,248,264,264), fill=(23,34,49,255))
-im.save(root / "app.ico", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+d = ImageDraw.Draw(im)
+d.line(points + [points[0]], fill=(250, 252, 255, 230), width=4, joint="curve")
+d.line([(145, 144), (205, 144), (255, 210)], fill=(255, 255, 255, 135), width=3)
+
+# Center play glyph, a small dark glass inset with a silver edge.
+play = [(231, 211), (231, 301), (309, 256)]
+pd = ImageDraw.Draw(im)
+pd.polygon([(x+5, y+7) for x, y in play], fill=(0, 0, 0, 190))
+pd.polygon(play, fill=(22, 27, 35, 255), outline=(238, 243, 250, 255))
+pd.line([(239, 220), (239, 291)], fill=(135, 149, 166, 190), width=2)
+
+# Tiny restrained highlights, not decorative clutter.
+for cx, cy in [(111, 112), (397, 395)]:
+    d.line((cx-9, cy, cx+9, cy), fill=(240, 245, 252, 190), width=2)
+    d.line((cx, cy-9, cx, cy+9), fill=(240, 245, 252, 190), width=2)
+    d.ellipse((cx-2, cy-2, cx+2, cy+2), fill=(255, 255, 255, 255))
+
+im.save(root / "app.ico", format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+im.resize((512, 512), Image.Resampling.LANCZOS).save(root / "icon-preview.png", optimize=True)
