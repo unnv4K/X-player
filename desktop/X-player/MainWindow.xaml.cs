@@ -335,7 +335,7 @@ public partial class MainWindow : Window
         Span<byte> signature = stackalloc byte[3];
         int read = probe.Read(signature);
         if (read == 3 && signature.SequenceEqual("ID3"u8))
-            return TagLib.File.Create(path, "audio/mpeg");
+            return TagLib.File.Create(path, "audio/mpeg", TagLib.ReadStyle.Average);
         return TagLib.File.Create(path);
     }
 
