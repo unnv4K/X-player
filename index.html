@@ -1878,6 +1878,33 @@ async function importFolderIndex(data){
    }
   }catch(err){failed++;const detail=(err?.stack||err?.message||String(err));dbg('MEDIA FETCH ERROR',item.path,detail);importErrors.push(String(item.path)+': '+detail);}
  }
+ // Build library albums from first-level folders under the selected music root.
+ const albumGroups=new Map();
+ for(const item of items){
+  if(!item.album)continue;
+  const track=tracks.find(x=>x.fileKey===item.fileKey);
+  if(!track)continue;
+  let group=albumGroups.get(item.album);
+  if(!group){group={ids:[],cover:''};albumGroups.set(item.album,group)}
+  if(!group.ids.includes(track.id))group.ids.push(track.id);
+  if(!group.cover&&track.cover)group.cover=track.cover;
+ }
+ let albumsChanged=false;
+ for(const p of pls.filter(x=>x.autoFolderAlbum&&x.folderRoot===root)){
+  const group=albumGroups.get(p.name);
+  const next=group?group.ids:[];
+  if(JSON.stringify(p.ids||[])!==JSON.stringify(next)){p.ids=next;albumsChanged=true}
+  if(!p.cover&&group?.cover){p.cover=group.cover;albumsChanged=true}
+ }
+ for(const [name,group] of albumGroups){
+  let p=pls.find(x=>x.autoFolderAlbum&&x.folderRoot===root&&x.name===name);
+  if(!p){p={id:'folder-album-'+Date.now()+'-'+Math.random().toString(36).slice(2),name,ids:[],cover:group.cover||'',sort:'manual',kind:'album',autoFolderAlbum:true,folderRoot:root};pls.push(p);albumsChanged=true}
+  if(JSON.stringify(p.ids||[])!==JSON.stringify(group.ids)){p.ids=group.ids;albumsChanged=true}
+  if(!p.cover&&group.cover){p.cover=group.cover;albumsChanged=true}
+ }
+ const staleAlbums=pls.filter(x=>x.autoFolderAlbum&&x.folderRoot===root&&!albumGroups.has(x.name));
+ if(staleAlbums.length){pls=pls.filter(x=>!staleAlbums.includes(x));albumsChanged=true}
+ if(albumsChanged)savePl();
  if(importErrors.length&&window.chrome?.webview)window.chrome.webview.postMessage({type:'scan-report',message:importErrors.join(' || ')});
  render();
  const playable=tracks.filter(t=>!t.hidden&&!t.short);
