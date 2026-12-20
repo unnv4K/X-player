@@ -237,7 +237,8 @@ public partial class MainWindow : Window
         if (musicRoot is null || Browser.CoreWebView2 is null) return;
         var items = new List<object>();
         string[] extensions = [".mp3", ".flac", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".wma", ".ape", ".aiff", ".aif"];
-        foreach (string path in Directory.EnumerateFiles(musicRoot, "*", SearchOption.AllDirectories))
+        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        foreach (string path in Directory.EnumerateFiles(musicRoot, "*", options))
         {
             if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
             try
@@ -281,8 +282,8 @@ public partial class MainWindow : Window
             string relative = Uri.UnescapeDataString(uri.AbsolutePath[prefix.Length..])
                 .Replace('/', Path.DirectorySeparatorChar);
             string full = Path.GetFullPath(Path.Combine(musicRoot, relative));
-            string root = Path.GetFullPath(musicRoot) + Path.DirectorySeparatorChar;
-            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+            string relativeCheck = Path.GetRelativePath(musicRoot, full);
+            if (relativeCheck == ".." || relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeCheck) || !File.Exists(full))
             {
                 e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
                     null, 404, "Not Found", "Content-Type: text/plain");
@@ -309,8 +310,8 @@ public partial class MainWindow : Window
     {
         if (musicRoot is null) throw new InvalidOperationException("Сначала выбери папку с музыкой.");
         string full = Path.GetFullPath(fileKey);
-        string root = Path.GetFullPath(musicRoot) + Path.DirectorySeparatorChar;
-        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+        string relativeCheck = Path.GetRelativePath(musicRoot, full);
+        if (relativeCheck == ".." || relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeCheck) || !File.Exists(full))
             throw new FileNotFoundException("Исходный аудиофайл не найден.");
 
         using var file = TagLib.File.Create(full);
