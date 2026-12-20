@@ -25,7 +25,7 @@ Requirements: Windows 10/11, .NET 8 SDK, Node.js 20+, Python 3, and Microsoft Ed
 npm install --no-save --package-lock=false jszip@3.10.1
 New-Item -ItemType Directory -Force desktop/X-player/www | Out-Null
 Copy-Item node_modules/jszip/dist/jszip.min.js desktop/X-player/www/jszip.min.js
-python -m pip install pillow cairosvg
+python -m pip install pillow
 python desktop/X-player/build-icon.py
 dotnet publish desktop/X-player/X-player.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 \`\`\`
