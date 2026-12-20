@@ -475,9 +475,9 @@ function startRain(){
  const wt=S.weather,sp=wt==='stars'?[170,300]:[380,640];lastRate=rateNow();
  if(wt==='snow'){
   [rl1,rl2].forEach(layer=>layer.querySelectorAll('.flake').forEach(el=>{
-   const fall=Number(el.dataset.fall)||12000,spin=Number(el.dataset.spin)||9000,drift=Number(el.dataset.drift)||0;
-   el.animate([{transform:'translate3d(0,-40px,0) rotate(0deg)'},{transform:'translate3d('+drift+'px,'+(rainH+40)+'px,0) rotate(360deg)'}],{duration:fall,iterations:Infinity,easing:'linear'});
-   el.style.setProperty('--flake-spin',spin+'ms');
+   const fall=Number(el.dataset.fall)||12000,drift=Number(el.dataset.drift)||0,flake=el.firstElementChild;
+   el.animate([{transform:'translate3d(0,-40px,0)'},{transform:'translate3d('+drift+'px,'+(rainH+40)+'px,0)'}],{duration:fall,iterations:Infinity,easing:'linear'});
+   flake.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:Number(el.dataset.spin)||9000,iterations:Infinity,easing:'linear'});
   }));
   return;
  }
@@ -495,7 +495,7 @@ function doRain(){
    layer.style.backgroundImage='none';layer.innerHTML='';
    const count=Math.max(12,Math.round(n/(k?2.7:2.1)));
    for(let i=0;i<count;i++){
-    const f=document.createElement('span');f.className='flake';f.textContent='❄';
+    const f=document.createElement('span');f.className='flake';const glyph=document.createElement('span');glyph.textContent='❄';glyph.style.display='block';f.appendChild(glyph);
     const size=(k?9:6)+Math.random()*(k?13:9),fall=9000+Math.random()*18000,spin=4500+Math.random()*10500,drift=(Math.random()-.5)*150;
     f.style.left=(Math.random()*100)+'%';f.style.top=(Math.random()*100)+'%';f.style.fontSize=size+'px';f.style.opacity=(.28+Math.random()*.65).toFixed(2);
     f.dataset.fall=fall;f.dataset.spin=spin;f.dataset.drift=drift;
