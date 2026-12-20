@@ -352,29 +352,36 @@ public partial class MainWindow : Window
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
-        _ = LogAsync($"MEDIA REQUEST RECEIVED: {e.Request.Uri}; root={musicRoot ?? "<null>"}");
-        if (musicRoot is null)
-        {
-            e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
-                null, 503, "Music folder not selected", "Content-Type: text/plain");
-            return;
-        }
         try
         {
             var uri = new Uri(e.Request.Uri);
             const string prefix = "/music/";
-            if (!uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal)) return;
+            // The filter is intentionally host-wide for reliable WebView2 matching.
+            // Leave all normal app resources to the virtual-host folder mapping.
+            if (!uri.AbsolutePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return;
+
+            _ = LogAsync($"MEDIA REQUEST RECEIVED: {e.Request.Uri}; root={musicRoot ?? "<null>"}");
+            if (musicRoot is null)
+            {
+                e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+                    null, 503, "Music folder not selected", "Content-Type: text/plain");
+                return;
+            }
+
             string relative = Uri.UnescapeDataString(uri.AbsolutePath[prefix.Length..])
                 .Replace('/', Path.DirectorySeparatorChar);
             string full = Path.GetFullPath(Path.Combine(musicRoot, relative));
             string relativeCheck = Path.GetRelativePath(musicRoot, full);
-            if (relativeCheck == ".." || relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeCheck) || !File.Exists(full))
+            if (relativeCheck == ".." ||
+                relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                Path.IsPathRooted(relativeCheck) || !File.Exists(full))
             {
                 _ = LogAsync($"MEDIA 404: url={e.Request.Uri}; resolved={full}; folder={musicRoot}; exists={File.Exists(full)}");
                 e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
                     null, 404, "Not Found", "Content-Type: text/plain");
                 return;
             }
+
             string mime = HasId3Header(full) ? "audio/mpeg" : Path.GetExtension(full).ToLowerInvariant() switch
             {
                 ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" or ".m4b" => "audio/mp4",
@@ -382,9 +389,14 @@ public partial class MainWindow : Window
                 ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
                 _ => "application/octet-stream"
             };
-            _ = LogAsync($"MEDIA 200: {full}; bytes={new FileInfo(full).Length}; mime={mime}");
+            var stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            _ = LogAsync($"MEDIA 200: {full}; bytes={stream.Length}; mime={mime}");
             e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
-                File.OpenRead(full), 200, "OK", "Content-Type: " + mime + "\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store");
+                stream, 200, "OK",
+                "Content-Type: " + mime + "\r\n" +
+                "Content-Length: " + stream.Length + "\r\n" +
+                "Access-Control-Allow-Origin: https://xplayer.local\r\n" +
+                "Cache-Control: no-store\r\n");
         }
         catch (Exception ex)
         {
