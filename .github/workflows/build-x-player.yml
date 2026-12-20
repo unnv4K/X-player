@@ -1,4 +1,4 @@
-name: Build X-player (Windows)
+name: Build X-player (Windows) # Windows desktop port
 
 on:
   push:
