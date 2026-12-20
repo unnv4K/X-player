@@ -162,7 +162,7 @@ public partial class MainWindow : Window
 
     private async void Core_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (e.TryGetWebMessageAsString() == "restore")
+        if (e.WebMessageAsJson == "\"restore\"")
         {
             await ExitMiniModeAsync();
             return;
