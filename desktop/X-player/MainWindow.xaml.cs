@@ -196,6 +196,11 @@ public partial class MainWindow : Window
                 string message = root.TryGetProperty("message", out var msg) ? msg.GetString() ?? "" : "";
                 await LogAsync("WEB IMPORT: " + message);
             }
+            else if (type == "js-log")
+            {
+                string message = root.TryGetProperty("message", out var msg) ? msg.GetString() ?? "" : "";
+                await LogAsync("WEBVIEW: " + message);
+            }
             else if (type == "write-tags")
             {
                 string id = root.GetProperty("id").GetString() ?? "";
@@ -271,6 +276,7 @@ public partial class MainWindow : Window
                 string artist = "";
                 string cover = "";
                 int duration = 0;
+                bool tagReadOk = true;
                 try
                 {
                     using var file = TagLib.File.Create(path);
@@ -284,11 +290,12 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
+                    tagReadOk = false;
                     string line = Path.GetFileName(path) + " | " + ex.GetType().Name + ": " + ex.Message;
                     errors.Add(line);
                     await LogAsync("TAG READ FALLBACK (track will still be added): " + path + " | " + ex);
                 }
-                items.Add(new { fileKey = path, path = relative, title, artist, cover, duration });
+                items.Add(new { fileKey = path, path = relative, title, artist, cover, duration, tagReadOk });
             }
         }
         catch (Exception ex)
