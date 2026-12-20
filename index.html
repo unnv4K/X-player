@@ -485,7 +485,7 @@ function doRain(){
      x.strokeStyle=g;x.lineWidth=cfg[1];x.lineCap='round';x.beginPath();x.moveTo(px,hy);x.lineTo(px+dx,hy-len);x.stroke();
      x.save();x.shadowColor='rgba(150,210,255,.95)';x.shadowBlur=7;x.fillStyle='rgba(240,250,255,'+cfg[2]+')';x.beginPath();x.arc(px,hy,cfg[5],0,6.2832);x.fill();x.restore()}}}
   else if(snow){x.strokeStyle=sn;x.fillStyle=sn;x.globalAlpha=cfg[3];x.lineWidth=Math.max(1,cfg[1]*.42);x.lineCap="round";
-   for(let i=0;i<cnt;i++){const px=Math.random()*w,py=Math.random()*h,r=cfg[1]+Math.random()*(cfg[2]-cfg[1]);
+   for(let i=0;i<cnt;i++){const px=Math.random()*w,py=Math.random()*h,r=(cfg[1]+Math.random()*(cfg[2]-cfg[1]))*1.8;
     for(const oy of [0,h]){if(oy&&py+r<h)continue;const cy=py-oy;x.save();x.translate(px,cy);for(let arm=0;arm<6;arm++){x.save();x.rotate(arm*Math.PI/3);x.beginPath();x.moveTo(0,-r*1.35);x.lineTo(0,r*1.35);x.moveTo(0,-r*.55);x.lineTo(-r*.34,-r*.88);x.moveTo(0,-r*.55);x.lineTo(r*.34,-r*.88);x.stroke();x.restore()}x.restore()}}}
   else{const[,lw,al,l0,lr]=cfg;x.strokeStyle='rgba('+rgb+','+al+')';x.lineWidth=lw;x.beginPath();
    for(let i=0;i<cnt;i++){const px=Math.random()*w,py=Math.random()*h,l=l0+Math.random()*lr,dx=l*.1;
