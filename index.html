@@ -1833,7 +1833,7 @@ window.xplayerPickFolder=()=>window.chrome?.webview?.postMessage({type:'pick-fol
  applyTheme();resize();requestAnimationFrame(loop);
  try{db=await new Promise((a,b)=>{const r=indexedDB.open('rainy',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
   tracks=await rq(st('readonly').getAll())}catch(_){}
- window.xplayerDbReady=true;
+ window.xplayerDbReady=!!db;
  applyS();applyWp();applySpeed();seekUi();
  if(S.resume){try{const l=JSON.parse(LS.g('last')||'null'),t=l&&tracks.find(x=>x.id===l.id&&!x.hidden);
   if(t){curT=t;q=sorted();qi=q.indexOf(t);if(t.blob){url=URL.createObjectURL(t.blob);au.src=url}else au.src=Capacitor.convertFileSrc(t.uri);
