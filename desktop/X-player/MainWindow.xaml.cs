@@ -27,8 +27,59 @@ public partial class MainWindow : Window
     private double normalHeight;
     private double normalLeft;
     private double normalTop;
+    private System.Windows.Forms.NotifyIcon? trayIcon;
+    private bool allowExit;
 
     public MainWindow() => InitializeComponent();
+
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (allowExit) return;
+        e.Cancel = true;
+        EnsureTrayIcon();
+        Hide();
+        trayIcon!.ShowBalloonTip(1400, "X-player", "Музыка продолжает играть в фоне.", System.Windows.Forms.ToolTipIcon.Info);
+    }
+
+    private void EnsureTrayIcon()
+    {
+        if (trayIcon is not null) { trayIcon.Visible = true; return; }
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add("Открыть X-player", null, (_, _) => Dispatcher.Invoke(ShowFromTray));
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        menu.Items.Add("Полностью выйти", null, (_, _) => Dispatcher.Invoke(ExitApplication));
+        var icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName ?? "")
+                   ?? System.Drawing.SystemIcons.Application;
+        trayIcon = new System.Windows.Forms.NotifyIcon
+        {
+            Text = "X-player — музыка играет",
+            Icon = icon,
+            ContextMenuStrip = menu,
+            Visible = true
+        };
+        trayIcon.DoubleClick += (_, _) => Dispatcher.Invoke(ShowFromTray);
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+        if (miniMode) _ = ExitMiniModeAsync();
+    }
+
+    private void ExitApplication()
+    {
+        allowExit = true;
+        if (trayIcon is not null)
+        {
+            trayIcon.Visible = false;
+            trayIcon.Dispose();
+            trayIcon = null;
+        }
+        mediaServer?.Stop();
+        Application.Current.Shutdown();
+    }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
