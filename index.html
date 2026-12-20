@@ -1902,7 +1902,7 @@ async function importFolderIndex(data){
   if(JSON.stringify(p.ids||[])!==JSON.stringify(group.ids)){p.ids=group.ids;albumsChanged=true}
   if(!p.cover&&group.cover){p.cover=group.cover;albumsChanged=true}
  }
- const staleAlbums=pls.filter(x=>x.autoFolderAlbum&&x.folderRoot===root&&!albumGroups.has(x.name));
+ const staleAlbums=pls.filter(x=>x.autoFolderAlbum&&(x.folderRoot!==root||!albumGroups.has(x.name)));
  if(staleAlbums.length){pls=pls.filter(x=>!staleAlbums.includes(x));albumsChanged=true}
  if(albumsChanged)savePl();
  if(importErrors.length&&window.chrome?.webview)window.chrome.webview.postMessage({type:'scan-report',message:importErrors.join(' || ')});
