@@ -484,9 +484,9 @@ function doRain(){
      const g=x.createLinearGradient(px,hy,px+dx,hy-len);g.addColorStop(0,'rgba(225,243,255,'+cfg[2]+')');g.addColorStop(1,'rgba(120,190,255,0)');
      x.strokeStyle=g;x.lineWidth=cfg[1];x.lineCap='round';x.beginPath();x.moveTo(px,hy);x.lineTo(px+dx,hy-len);x.stroke();
      x.save();x.shadowColor='rgba(150,210,255,.95)';x.shadowBlur=7;x.fillStyle='rgba(240,250,255,'+cfg[2]+')';x.beginPath();x.arc(px,hy,cfg[5],0,6.2832);x.fill();x.restore()}}}
-  else if(snow){x.fillStyle=sn;x.globalAlpha=cfg[3];
+  else if(snow){x.strokeStyle=sn;x.fillStyle=sn;x.globalAlpha=cfg[3];x.lineWidth=Math.max(1,cfg[1]*.42);x.lineCap="round";
    for(let i=0;i<cnt;i++){const px=Math.random()*w,py=Math.random()*h,r=cfg[1]+Math.random()*(cfg[2]-cfg[1]);
-    x.beginPath();x.arc(px,py,r,0,6.2832);x.fill();if(py+r>h){x.beginPath();x.arc(px,py-h,r,0,6.2832);x.fill()}}}
+    for(const oy of [0,h]){if(oy&&py+r<h)continue;const cy=py-oy;x.save();x.translate(px,cy);for(let arm=0;arm<6;arm++){x.save();x.rotate(arm*Math.PI/3);x.beginPath();x.moveTo(0,-r*1.35);x.lineTo(0,r*1.35);x.moveTo(0,-r*.55);x.lineTo(-r*.34,-r*.88);x.moveTo(0,-r*.55);x.lineTo(r*.34,-r*.88);x.stroke();x.restore()}x.restore()}}}
   else{const[,lw,al,l0,lr]=cfg;x.strokeStyle='rgba('+rgb+','+al+')';x.lineWidth=lw;x.beginPath();
    for(let i=0;i<cnt;i++){const px=Math.random()*w,py=Math.random()*h,l=l0+Math.random()*lr,dx=l*.1;
     x.moveTo(px,py);x.lineTo(px-dx,py+l);if(py+l>h){x.moveTo(px,py-h);x.lineTo(px-dx,py+l-h)}}
@@ -1793,7 +1793,7 @@ async function importFolderIndex(data){
  const stale=tracks.filter(t=>t.folderManaged&&t.folderRoot!==root);
  for(const t of stale){try{await rq(st('readwrite').delete(t.id))}catch(_){}}
  tracks=tracks.filter(t=>!stale.includes(t));
- let added=0,updated=0,failed=0;
+ let added=0,updated=0,failed=0;const importErrors=[];
  for(const item of items){
   try{
    let t=tracks.find(x=>x.fileKey===item.fileKey);
@@ -1811,11 +1811,15 @@ async function importFolderIndex(data){
       musicPath:item.path,folderRoot:root,folderManaged:true};
     t.id=await rq(st('readwrite').add(t));tracks.push(t);added++;
    }
-  }catch(err){failed++}
+  }catch(err){failed++;importErrors.push(String(item.path)+': '+(err?.message||err));}
  }
+ if(importErrors.length&&window.chrome?.webview)window.chrome.webview.postMessage({type:'scan-report',message:importErrors.join(' || ')});
  render();
  if(!curT&&tracks.length){const first=tracks.find(t=>t.folderManaged&&t.folderRoot===root);if(first)play(first,tracks.filter(t=>!t.hidden&&!t.short))}
- toast('Добавлено: '+added+', обновлено: '+updated+(failed?', ошибок: '+failed:''));
+ const scanErrors=Array.isArray(data.scanErrors)?data.scanErrors:[];
+ const totalErrors=failed+scanErrors.length;
+ toast('Добавлено: '+added+', обновлено: '+updated+(totalErrors?', ошибок: '+totalErrors:''));
+ if(scanErrors.length)console.warn('[X-player] scan errors',scanErrors);
 }
 if(window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>{
  const d=e.data||{};
