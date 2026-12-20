@@ -1362,6 +1362,7 @@ function rowEl(t,list,pid){
  {const ar=d.querySelector('.ar');ar.innerHTML='<span class="a1"></span><span class="a2"></span>';ar.firstChild.textContent=t.artist||'Неизвестный исполнитель';ar.lastChild.textContent=(pid==='top'?'▶ '+t.plays+(t.added?' · ':''):'')+(t.added?fdate(t.added):'')}
  const f=d.querySelector('.f');f.innerHTML=ic(t.fav?'heartf':'heart');f.classList.toggle('y',!!t.fav);
  d.onclick=()=>play(t,list);
+ d.querySelector('.th').title='Открыть редактор трека';d.querySelector('.th').onclick=e=>{e.stopPropagation();editT(t)};
  f.onclick=e=>{e.stopPropagation();t.fav=!t.fav;saveT(t);f.innerHTML=ic(t.fav?'heartf':'heart');f.classList.toggle('y',!!t.fav);if(t===curT)favUi();if(pid==='S'){if(!openId||openId==='fav')renderP()}else if(pid==='fav')renderP();bgu()};
  d.querySelector('.m').onclick=e=>{e.stopPropagation();const p=pls.find(x=>x.id===pid);
   sheet(t.name,[['Теги и обложка',()=>editT(t),'edit'],['В плейлист',()=>addTo(t),'plus'],
