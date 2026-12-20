@@ -265,27 +265,29 @@ public partial class MainWindow : Window
             {
                 if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
                 candidates++;
+                string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
+                string title = Path.GetFileNameWithoutExtension(path);
+                string artist = "";
+                string cover = "";
+                int duration = 0;
                 try
                 {
                     using var file = TagLib.File.Create(path);
-                    string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
-                    string title = string.IsNullOrWhiteSpace(file.Tag.Title)
-                        ? Path.GetFileNameWithoutExtension(path) : file.Tag.Title;
-                    string artist = file.Tag.Performers?.FirstOrDefault() ?? "";
-                    string cover = "";
+                    if (!string.IsNullOrWhiteSpace(file.Tag.Title)) title = file.Tag.Title;
+                    artist = file.Tag.Performers?.FirstOrDefault() ?? "";
                     var picture = file.Tag.Pictures?.FirstOrDefault();
                     if (picture is not null && picture.Data.Count > 0)
                         cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
                                 Convert.ToBase64String(picture.Data.Data);
-                    items.Add(new { fileKey = path, path = relative, title, artist, cover,
-                        duration = (int)Math.Max(0, file.Properties.Duration.TotalSeconds) });
+                    duration = (int)Math.Max(0, file.Properties.Duration.TotalSeconds);
                 }
                 catch (Exception ex)
                 {
                     string line = Path.GetFileName(path) + " | " + ex.GetType().Name + ": " + ex.Message;
                     errors.Add(line);
-                    await LogAsync("SCAN ERROR: " + path + " | " + ex);
+                    await LogAsync("TAG READ FALLBACK (track will still be added): " + path + " | " + ex);
                 }
+                items.Add(new { fileKey = path, path = relative, title, artist, cover, duration });
             }
         }
         catch (Exception ex)
@@ -323,24 +325,27 @@ public partial class MainWindow : Window
             string relativeCheck = Path.GetRelativePath(musicRoot, full);
             if (relativeCheck == ".." || relativeCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeCheck) || !File.Exists(full))
             {
+                _ = LogAsync($"MEDIA 404: url={e.Request.Uri}; resolved={full}; folder={musicRoot}; exists={File.Exists(full)}");
                 e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
                     null, 404, "Not Found", "Content-Type: text/plain");
                 return;
             }
             string mime = Path.GetExtension(full).ToLowerInvariant() switch
             {
-                ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" => "audio/mp4",
-                ".aac" => "audio/aac", ".ogg" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
-                ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff", ".m4b" => "audio/mp4", ".oga" => "audio/ogg",
+                ".mp3" => "audio/mpeg", ".flac" => "audio/flac", ".m4a" or ".m4b" => "audio/mp4",
+                ".aac" => "audio/aac", ".ogg" or ".oga" or ".opus" => "audio/ogg", ".wav" => "audio/wav",
+                ".wma" => "audio/x-ms-wma", ".ape" => "audio/ape", ".aiff" or ".aif" => "audio/aiff",
                 _ => "application/octet-stream"
             };
+            _ = LogAsync($"MEDIA 200: {full}; bytes={new FileInfo(full).Length}; mime={mime}");
             e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
-                File.OpenRead(full), 200, "OK", "Content-Type: " + mime + "\r\nAccess-Control-Allow-Origin: *");
+                File.OpenRead(full), 200, "OK", "Content-Type: " + mime + "\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store");
         }
-        catch
+        catch (Exception ex)
         {
+            _ = LogAsync("MEDIA REQUEST ERROR: " + e.Request.Uri + " | " + ex);
             e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
-                null, 404, "Not Found", "Content-Type: text/plain");
+                null, 500, "Media request error", "Content-Type: text/plain");
         }
     }
 
