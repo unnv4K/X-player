@@ -313,7 +313,13 @@ public partial class MainWindow : Window
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
-        if (musicRoot is null) return;
+        _ = LogAsync($"MEDIA REQUEST RECEIVED: {e.Request.Uri}; root={musicRoot ?? "<null>"}");
+        if (musicRoot is null)
+        {
+            e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+                null, 503, "Music folder not selected", "Content-Type: text/plain");
+            return;
+        }
         try
         {
             var uri = new Uri(e.Request.Uri);
