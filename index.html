@@ -683,7 +683,7 @@ const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onc
 const ibtn=(n,f)=>{const b=document.createElement('button');b.innerHTML=ic(n);b.onclick=f;return b};
 const itm=(i,t,f)=>{const x=document.createElement('button');x.className='it';x.innerHTML=ic(i)+'<span></span>';x.lastChild.textContent=t;x.onclick=f;return x};
 let lastSg;
-const S={rain:true,weather:'rain',rainAmt:60,rainN:90,histOrder:'new',react:true,vis:true,sort:'added',top:20,eqOn:true,eq:[0,0,0,0,0],speedOn:false,speed:1,seekStep:5,fadeMs:350,auto:true,minDur:30,eco:false,lang:(navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en',cust:{bg:'#0b0714',ac:'#a855f7',ac2:'#6d28d9'},wpDim:60,wpBlur:6,resume:true,wake:true,mix:false,xf:false,xfMode:'fade',group:'none',xfLen:4,unplug:true,lock:true};
+const S={rain:true,weather:'rain',rainAmt:60,rainN:90,histOrder:'new',react:true,vis:true,sort:'added',top:20,eqOn:true,eq:[0,0,0,0,0],speedOn:false,speed:1,seekStep:5,fadeMs:350,auto:true,minDur:30,eco:false,lang:(navigator.language||'').toLowerCase().startsWith('ru')?'ru':((navigator.language||'').toLowerCase().startsWith('uk')?'uk':'en'),cust:{bg:'#0b0714',ac:'#a855f7',ac2:'#6d28d9'},wpDim:60,wpBlur:6,resume:true,wake:true,mix:false,xf:false,xfMode:'fade',group:'none',xfLen:4,unplug:true,lock:true};
 try{Object.assign(S,JSON.parse(LS.g('set')||'{}'))}catch(_){}
 S.minDur=Math.max(1,Math.floor(+S.minDur)||30);S.speed=Math.min(3,Math.max(.3,+S.speed||1));S.seekStep=S.seekStep===10?10:5;S.fadeMs=Math.min(3000,Math.max(100,+S.fadeMs||350));S.rainN=Math.min(150,Math.max(10,Math.round(+S.rainN)||90));S.histOrder=S.histOrder==='old'?'old':'new';S.weather=['snow','stars'].includes(S.weather)?S.weather:'rain';S.xfMode=S.xfMode==='mix'?'mix':'fade';S.group=['folder','artist','album'].includes(S.group)?S.group:'none';if(!['dateNew','dateOld','name','artist'].includes(S.sort))S.sort='dateNew';
 const saveS=()=>LS.s('set',JSON.stringify(S));
@@ -1028,7 +1028,7 @@ function openSet(which,back){
  cur.append(rs);
  cur.append(itm('trash','Очистить историю',()=>sheet('Очистить историю?',[['Да, очистить',()=>{hist=[];LS.s('hist','[]');renderP();openSet('Библиотека',true)},'trash',true]],()=>openSet('Библиотека',true))));
  {const bb=document.createElement('button');bb.className='it';bb.innerHTML=ic('download')+'<span>Резервная копия и перенос</span>';bb.onclick=openBackup;cur.append(bb)}
- sec('Язык');row('Язык / Language',seg([['ru','Русский'],['en','English']],()=>S.lang,v=>setLang(v)));
+ sec('Язык');row('Язык / Language',seg([['ru','Русский'],['uk','Українська'],['en','English']],()=>S.lang,v=>setLang(v)));
  go(back||!which?'l':'r');
  const mb=(i,t,f)=>{const x=document.createElement('button');x.className='it';x.innerHTML=ic(i)+'<span></span>';x.lastChild.textContent=t;x.onclick=()=>f();return x};
  bx.innerHTML='<h3></h3>';
@@ -1581,6 +1581,171 @@ const DICT=new Map(`Песни|Songs
 Убрано из очереди|Removed from queue
 Плавность переходов|Transition smoothness
 Длительность затухания и нарастания звука при перемотке и смене трека|Length of the sound fade when seeking and changing tracks`.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]}));
+const UK=new Map(`Песни|Пісні
+Плейлисты|Плейлисти
+Поиск по названию…|Пошук за назвою…
+Плейлист|Плейлист
+Сейчас играет|Зараз грає
+нажми, чтобы изменить|натисни, щоб змінити
+Выбери трек|Вибери трек
+Нажми на песню в списке|Натисни на пісню у списку
+Неизвестный исполнитель|Невідомий виконавець
+Здесь пока пусто|Тут поки порожньо
+Ничего не найдено|Нічого не знайдено
+Скрытых треков нет|Прихованих треків немає
+Самое прослушиваемое|Найчастіше прослуховувані
+Избранное|Обране
+Теги и обложка|Теги й обкладинка
+В плейлист|До плейлиста
+Убрать из плейлиста|Прибрати з плейлиста
+Скрыть трек|Приховати трек
+Удалить с устройства|Видалити з пристрою
+Удалить песню|Видалити пісню
+Отмена|Скасувати
+Новый плейлист|Новий плейлист
+Название плейлиста|Назва плейлиста
+Сохранить|Зберегти
+Название|Назва
+Исполнитель|Виконавець
+Выбрать обложку|Вибрати обкладинку
+Переименовать|Перейменувати
+Удалить плейлист|Видалити плейлист
+Точно удалить?|Точно видалити?
+Да, удалить|Так, видалити
+Удалить навсегда|Видалити назавжди
+Сбросить статистику?|Скинути статистику?
+Да, сбросить|Так, скинути
+Готово|Готово
+Начать использование|Почати користування
+Настройки|Налаштування
+Оформление|Оформлення
+Воспроизведение|Відтворення
+Библиотека|Бібліотека
+Эквалайзер|Еквалайзер
+Резервная копия и перенос|Резервна копія та перенесення
+Назад|Назад
+Язык|Мова
+Тема|Тема
+Фиолет|Фіолетова
+Синяя|Синя
+Роза|Рожева
+Своя|Власна
+Цвет фона|Колір тла
+Цвет акцента|Колір акценту
+Второй цвет акцента|Другий колір акценту
+Обои|Шпалери
+Выбрать|Вибрати
+Убрать|Прибрати
+Слишком большое|Завелике
+Затемнение обоев|Затемнення шпалер
+Размытие обоев|Розмиття шпалер
+Дождь|Дощ
+Густота дождя|Інтенсивність дощу
+Дождь слышит музыку|Дощ реагує на музику
+Визуализатор|Візуалізатор
+Экономия ресурсов|Економія ресурсів
+Кроссфейд|Кросфейд
+Длительность кроссфейда|Тривалість кросфейду
+Пауза при отключении|Пауза після від'єднання
+Не выключать экран|Не вимикати екран
+Воспроизв. на экране блокировки|Відтворення на екрані блокування
+Помнить последний трек|Пам'ятати останній трек
+Порядок песен|Порядок пісень
+Новые|Нові
+Артист|Виконавець
+Размер топа|Розмір топу
+Не добавлять короче, сек|Не додавати коротші за, с
+Обновить список с устройства|Оновити список із пристрою
+Ищу…|Шукаю…
+Сбросить статистику прослушиваний|Скинути статистику прослуховувань
+Скрытая музыка|Прихована музика
+Включён|Увімкнено
+Плоский|Плоский
+Бас|Бас
+Вокал|Вокал
+Яркий|Яскравий
+Тёплый|Теплий
+Сохранить всё (с песнями)|Зберегти все (з піснями)
+Сохранить только данные (без песен)|Зберегти лише дані (без пісень)
+Загрузить копию|Завантажити копію
+Собираю архив…|Створюю архів…
+Готовлю файл…|Готую файл…
+Готово.|Готово.
+Сохранение отменено.|Збереження скасовано.
+Загружаю…|Завантажую…
+Не удалось прочитать файл копии.|Не вдалося прочитати файл копії.
+Ускорение треков|Прискорення треків
+Скорость воспроизведения|Швидкість відтворення
+Время до выключения|Час до вимкнення
+Выкл|Вимк.
+Интервал перемотки|Інтервал перемотування
+Погодный эффект|Погодний ефект
+Показывать эффект|Показувати ефект
+Количество частиц|Кількість частинок
+Скорость падения|Швидкість падіння
+Снег|Сніг
+Звездопад|Зорепад
+Трек|Трек
+Текст|Текст
+Найти в интернете|Знайти в інтернеті
+Ввести текст|Ввести текст
+Изменить текст|Змінити текст
+Ищу текст…|Шукаю текст…
+Текст не добавлен|Текст не додано
+Текст найден|Текст знайдено
+Текст не найден|Текст не знайдено
+Текст песни|Текст пісні
+Вставь или напиши текст песни|Встав або напиши текст пісні
+Очистить текст|Очистити текст
+Без группировки|Без групування
+По папкам|За папками
+По артистам|За виконавцями
+По альбомам|За альбомами
+Группировать|Групувати
+Неизвестный альбом|Невідомий альбом
+Без папки|Без папки
+Режим кроссфейда|Режим кросфейду
+Затухание|Згасання
+Наложение|Накладання
+История прослушивания|Історія прослуховувань
+Порядок истории|Порядок історії
+Новые сверху|Нові зверху
+Старые сверху|Старі зверху
+Очистить историю|Очистити історію
+Очистить историю?|Очистити історію?
+Да, очистить|Так, очистити
+Обложка плейлиста|Обкладинка плейлиста
+Выбрать изображение|Вибрати зображення
+Убрать обложку|Прибрати обкладинку
+Порядок треков|Порядок треків
+Вручную|Вручну
+По дате: новые сверху|За датою: нові зверху
+По дате: старые сверху|За датою: старі зверху
+По названию|За назвою
+По исполнителю|За виконавцем
+Перетаскивать треки|Перетягувати треки
+Автоматические плейлисты|Автоматичні плейлисти
+Мои плейлисты|Мої плейлисти
+Пока нет своих плейлистов|Власних плейлистів поки немає
+Очередь воспроизведения|Черга відтворення
+Очередь|Черга
+Очередь пуста|Черга порожня
+Дальше по списку|Далі за списком
+Добавить треки|Додати треки
+Очистить очередь|Очистити чергу
+Играть следующим|Відтворити наступним
+Добавить в очередь|Додати до черги
+Убрать из очереди|Прибрати з черги
+Добавлено в очередь|Додано до черги
+Будет играть следующим|Буде відтворено наступним
+Убрано из очереди|Прибрано з черги
+Резервная копия и перенос|Резервна копія та перенесення
+Теги и обложка записаны в файл|Теги й обкладинку записано у файл
+Изменения сохранены в библиотеке|Зміни збережено в бібліотеці
+Выбери папку с музыкой|Вибери папку з музикою
+Добавлено|Додано
+обновлено|оновлено
+ошибок|помилок`.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]}));
 const RX=[[/^Треков: (\d+)$/,m=>'Tracks: '+m[1]],[/^Найдено: (\d+) из (\d+)$/,m=>'Found: '+m[1]+' of '+m[2]],[/^(\d+) песен$/,m=>m[1]+' songs'],[/^(\d+) мин$/,m=>m[1]+' min'],[/^([\d.]+) с$/,m=>m[1]+' s'],
  [/^Найдено на устройстве: (\d+)$/,m=>'Found on device: '+m[1]],[/^Скрытая музыка \((\d+)\)$/,m=>'Hidden music ('+m[1]+')'],
  [/^Удалить «([\s\S]*)» с устройства\?$/,m=>'Delete "'+m[1]+'" from device?'],[/^Удалить «([\s\S]*)»\?$/,m=>'Delete "'+m[1]+'"?'],
@@ -1590,7 +1755,7 @@ const ZONE='.n,.ar,#title,#sub,#mt,#ma,#head b,#head1 b',ALW=new Set(['Неиз�
 function trs(str,el){
  const m=str.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];
  if(!c||!CY.test(c))return str;
- let r=DICT.get(c);
+ let r=S.lang==='uk'?(UK.get(c)||UK.get(DICT.get(c))):DICT.get(c);
  if(r===undefined)for(const[re,f]of RX){const x=c.match(re);if(x){r=f(x);break}}
  if(r===undefined)return str;
  if(el&&el.closest&&el.closest(ZONE)&&!ALW.has(c))return str;
@@ -1598,18 +1763,18 @@ function trs(str,el){
 function trNode(n){
  if(n.nodeType===3){
   const st0=tmap.get(n),o=(st0&&n.data===st0.t)?st0.o:n.data;
-  if(S.lang==='en'){const t=trs(o,n.parentElement);if(t!==o){tmap.set(n,{o,t});if(n.data!==t)n.data=t}}
+  if(S.lang!=='ru'){const t=trs(o,n.parentElement);if(t!==o){tmap.set(n,{o,t});if(n.data!==t)n.data=t}}
   else if(st0&&n.data===st0.t){n.data=st0.o;tmap.delete(n)}
  }else if(n.nodeType===1){
   const ph=n.getAttribute('placeholder');
   if(ph!==null){const o=n.dataset.ph0||ph;
-   if(S.lang==='en'){const t=trs(o,null);if(t!==o){n.dataset.ph0=o;if(ph!==t)n.setAttribute('placeholder',t)}}
+   if(S.lang!=='ru'){const t=trs(o,null);if(t!==o){n.dataset.ph0=o;if(ph!==t)n.setAttribute('placeholder',t)}}
    else if(n.dataset.ph0){const o2=n.dataset.ph0;delete n.dataset.ph0;n.setAttribute('placeholder',o2)}}
   n.childNodes.forEach(trNode)}}
 new MutationObserver(rs=>{for(const r of rs){if(r.type==='childList')r.addedNodes.forEach(trNode);else trNode(r.target)}})
  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
 function setLang(l){S.lang=l;saveS();document.documentElement.lang=l;trNode(document.body);render();bgu()}
-document.documentElement.lang=S.lang;if(S.lang==='en')trNode(document.body);
+document.documentElement.lang=S.lang;if(S.lang!=='ru')trNode(document.body);
 
 const tagRequests=new Map();let tagRequestId=0;
 function writeFileTags(t,title,artist,cover){
