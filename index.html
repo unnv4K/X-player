@@ -1891,6 +1891,24 @@ async function importFolderIndex(data){
  for(const item of items){
   try{
    let t=tracks.find(x=>x.fileKey===item.fileKey);
+   const sameFile=!!(t&&t.folderManaged&&t.folderRoot===root&&t.blob&&
+    Number(t.fileSize)===Number(item.size)&&Number(t.fileModifiedUtcTicks)===Number(item.lastWriteUtcTicks));
+   if(sameFile){
+    let changed=false;
+    if(item.tagReadOk!==false){
+     const name=item.title||t.name,artist=item.artist||'',cover=item.cover||'';
+     if(t.name!==name){t.name=name;changed=true}
+     if(t.artist!==artist){t.artist=artist;changed=true}
+     if(t.cover!==cover){t.cover=cover;changed=true}
+    }
+    const album=item.album||t.album||'';
+    if(t.album!==album){t.album=album;changed=true}
+    if(t.musicPath!==item.path){t.musicPath=item.path;changed=true}
+    if(t.rel!==item.path){t.rel=item.path;changed=true}
+    if(changed)await saveT(t);
+    updated++;
+    continue;
+   }
    const url=(data.mediaBaseUrl||'')+'/music/'+String(item.path).split('/').map(encodeURIComponent).join('/');
    dbg('MEDIA FETCH START',url);
    const response=await fetch(url,{cache:'no-store'});
@@ -1899,14 +1917,16 @@ async function importFolderIndex(data){
    dbg('MEDIA FETCH OK',url,'status='+response.status,'bytes='+blob.size,'type='+blob.type);
    if(t){
     if(item.tagReadOk!==false){
-    t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
-   }
+     t.name=item.title||t.name;t.artist=item.artist||'';t.cover=item.cover||'';
+    }
     t.folderRoot=root;t.folderManaged=true;t.musicPath=item.path;t.rel=item.path;t.album=item.album||t.album||'';t.blob=blob;
+    t.fileSize=item.size;t.fileModifiedUtcTicks=item.lastWriteUtcTicks;
     await saveT(t);updated++;
    }else{
     t={name:item.title||item.path,artist:item.artist||'',cover:item.cover||'',blob,
       fav:false,plays:0,added:Math.floor(Date.now()/1000),fileKey:item.fileKey,
-      musicPath:item.path,rel:item.path,album:item.album||'',folderRoot:root,folderManaged:true};
+      musicPath:item.path,rel:item.path,album:item.album||'',folderRoot:root,folderManaged:true,
+      fileSize:item.size,fileModifiedUtcTicks:item.lastWriteUtcTicks};
     t.id=await rq(st('readwrite').add(t));tracks.push(t);added++;
    }
   }catch(err){failed++;const detail=(err?.stack||err?.message||String(err));dbg('MEDIA FETCH ERROR',item.path,detail);importErrors.push(String(item.path)+': '+detail);}
