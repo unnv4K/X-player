@@ -26,10 +26,6 @@ public partial class MainWindow : Window
     private bool folderPrompted;
     private bool folderDialogOpen;
     private readonly string diagnosticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player", "diagnostics.log");
-    private double normalWidth;
-    private double normalHeight;
-    private double normalLeft;
-    private double normalTop;
     private System.Windows.Forms.NotifyIcon? trayIcon;
     private bool allowExit;
 
