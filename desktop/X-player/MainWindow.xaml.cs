@@ -415,7 +415,7 @@ public partial class MainWindow : Window
                     await LogAsync("TAG READ FALLBACK (track will still be added): " + path + " | " + ex);
                 }
                 var fileInfo = new FileInfo(path);
-                items.Add(new { fileKey = path, path = relative, title, artist, album, cover, duration, tagReadOk, size = fileInfo.Length, lastWriteUtcTicks = fileInfo.LastWriteTimeUtc.Ticks });
+                items.Add(new { fileKey = path, path = relative, title, artist, album, cover, duration, tagReadOk, size = fileInfo.Length, lastWriteUtcTicks = fileInfo.LastWriteTimeUtc.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture) });
             }
         }
         catch (Exception ex)
