@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Button = System.Windows.Controls.Button;
@@ -12,6 +13,7 @@ using Color = System.Windows.Media.Color;
 using FontFamily = System.Windows.Media.FontFamily;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
@@ -23,6 +25,8 @@ internal sealed class MiniPlayerWindow : Window
     private readonly Action restore;
     private readonly TextBlock titleText;
     private readonly TextBlock artistText;
+    private readonly Border coverContainer;
+    private string? lastCoverData;
     private readonly Button shuffleButton;
     private readonly Button playButton;
     private readonly Button repeatButton;
@@ -90,7 +94,7 @@ internal sealed class MiniPlayerWindow : Window
             Margin = new Thickness(1, 0, 8, 0)
         };
 
-        var cover = new Border
+        coverContainer = new Border
         {
             Width = 42,
             Height = 42,
@@ -111,7 +115,7 @@ internal sealed class MiniPlayerWindow : Window
             },
             Effect = new DropShadowEffect { BlurRadius = 7, ShadowDepth = 2, Opacity = .16 }
         };
-        trackPanel.Children.Add(cover);
+        trackPanel.Children.Add(coverContainer);
 
         var textPanel = new StackPanel
         {
@@ -254,8 +258,9 @@ internal sealed class MiniPlayerWindow : Window
         try { DragMove(); } catch { }
     }
 
-    public void UpdateState(string title, string artist, bool playing, bool shuffle, int repeat)
+    public void UpdateState(string title, string artist, bool playing, bool shuffle, int repeat, string? coverData = null)
     {
+        UpdateCover(coverData);
         titleText.Text = string.IsNullOrWhiteSpace(title) ? "X-player" : title;
         artistText.Text = string.IsNullOrWhiteSpace(artist) ? "Неизвестный исполнитель" : artist;
         isPlaying = playing;
@@ -271,6 +276,48 @@ internal sealed class MiniPlayerWindow : Window
             ? new LinearGradientBrush(Color.FromRgb(255, 255, 255), Color.FromRgb(193, 210, 218), 135)
             : new LinearGradientBrush(Color.FromArgb(224, 255, 255, 255), Color.FromArgb(155, 190, 204, 212), 135);
     }
+
+    private void UpdateCover(string? data)
+    {
+        if (string.Equals(data, lastCoverData, StringComparison.Ordinal)) return;
+        lastCoverData = data;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(data) || !data.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+            {
+                coverContainer.Child = CreateCoverPlaceholder();
+                return;
+            }
+            int comma = data.IndexOf(',');
+            if (comma < 0) throw new FormatException("Invalid cover data URI.");
+            byte[] bytes = Convert.FromBase64String(data[(comma + 1)..]);
+            using var stream = new MemoryStream(bytes);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.DecodePixelWidth = 96;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            coverContainer.Child = new Image { Source = bitmap, Stretch = Stretch.UniformToFill };
+        }
+        catch
+        {
+            coverContainer.Child = CreateCoverPlaceholder();
+            lastCoverData = null;
+        }
+    }
+
+    private static TextBlock CreateCoverPlaceholder() => new()
+    {
+        Text = "♫",
+        FontFamily = new FontFamily("Segoe UI Symbol"),
+        FontSize = 25,
+        Foreground = new SolidColorBrush(Color.FromRgb(45, 58, 65)),
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        TextAlignment = TextAlignment.Center
+    };
 
     private void AnimateBars()
     {
