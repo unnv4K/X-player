@@ -1442,7 +1442,7 @@ function setFp(v){const f=$('#fp');wake(v);busy(820);
     setTimeout(()=>mv=false,60);return}}
   if(mv||frozen){settling=true;mt.style.transition='transform .38s var(--e)';mt.style.transform='';setTimeout(()=>{mt.style.transition='';settling=false},400)}
   setTimeout(()=>mv=false,60)};
- m.onpointerup=end;m.onpointercancel=end;m.onclick=()=>{if(!mv)setFp(true)}}
+ m.onpointerup=end;m.onpointercancel=end;m.onclick=e=>{if(!mv&&!e.target.closest('button'))setFp(true)}}
 $('#fpc').onclick=()=>setFp(false);
 $('#fp .np').onclick=()=>{if(curT)editT(curT)};
 $('#mpp').onclick=e=>{e.stopPropagation();toggle()};$('#mprev').onclick=e=>{e.stopPropagation();prev()};$('#mnx').onclick=e=>{e.stopPropagation();next(false)};
