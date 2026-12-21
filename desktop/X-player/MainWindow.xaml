@@ -20,7 +20,6 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="X-PLAYER" Foreground="#F1F4F8" FontSize="13" FontWeight="SemiBold"/>
-                    <TextBlock Text="  ·  RAINY FORK · WINDOWS EDITION" Foreground="#8190A5" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
                 <Button x:Name="FolderButton" Grid.Column="1" Content="ВЫБРАТЬ ПАПКУ" Click="Folder_Click"
                         Margin="0,0,8,0" Padding="12,5" Foreground="#E8EDF5" Background="#263246"
