@@ -600,7 +600,7 @@ function loop(ts){
 let gn,gi,eqF=[],xo={on:false},mixTry=null,lastSv=0,q=[],qi=-1,curT=null,view='songs',openId=null,query='',query2='',pls=[];
 try{pls=JSON.parse(LS.g('pls')||'[]')}catch(_){}
 const savePl=()=>LS.s('pls',JSON.stringify(pls));
-const saveT=async t=>{try{await rq(st('readwrite').put(t))}catch(_){}};
+const saveT=async t=>{try{await rq(st('readwrite').put(t));return true}catch(e){dbg('LIBRARY SAVE FAILED '+(t?.name||t?.id||'unknown')+': '+(e?.message||e));toast('Не удалось сохранить изменения в библиотеке');return false}};
 function favUi(){const f=!!(curT&&curT.fav);for(const b of[$('#fav'),$('#mfav')]){b.innerHTML=ic(f?'heartf':'heart');b.classList.toggle('y',f)}}
 function favRows(){document.querySelectorAll('.lst .row').forEach(d=>{const f=d._t&&d.querySelector('.f');if(f){f.innerHTML=ic(d._t.fav?'heartf':'heart');f.classList.toggle('y',!!d._t.fav)}})}
 let bgOn=false,lastT=null,lastCov='';
