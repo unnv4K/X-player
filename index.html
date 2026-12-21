@@ -1882,9 +1882,9 @@ async function importFolderIndex(data){
  toast('Сканирование папки: '+items.length+' файлов');
  if(!root)return;
  const liveKeys=new Set(items.map(item=>item.fileKey));
- const stale=tracks.filter(t=>t.folderManaged&&(
-  t.folderRoot!==root||(data.scanComplete===true&&!liveKeys.has(t.fileKey))
- ));
+ const stale=data.scanComplete===true?tracks.filter(t=>t.folderManaged&&(
+  t.folderRoot!==root||!liveKeys.has(t.fileKey)
+ )):[];
  for(const t of stale){try{await rq(st('readwrite').delete(t.id))}catch(_){}}
  tracks=tracks.filter(t=>!stale.includes(t));
  let added=0,updated=0,failed=0;const importErrors=[];
