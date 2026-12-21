@@ -20,6 +20,9 @@ public partial class MainWindow : Window
     private TcpListener? mediaServer;
     private int mediaServerPort;
     private bool miniMode;
+    private MiniPlayerWindow? miniWindow;
+    private System.Windows.Threading.DispatcherTimer? miniStateTimer;
+    private bool miniStateUpdatePending;
     private bool folderPrompted;
     private bool folderDialogOpen;
     private readonly string diagnosticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player", "diagnostics.log");
@@ -669,56 +672,92 @@ public partial class MainWindow : Window
 
     private async void Mini_Click(object sender, RoutedEventArgs e)
     {
-        if (Browser.CoreWebView2 is null) return;
-        if (miniMode) { await ExitMiniModeAsync(); return; }
-        string playing = await Browser.CoreWebView2.ExecuteScriptAsync(
+        if (Browser.CoreWebView2 is null || miniMode) return;
+
+        string hasTrack = await Browser.CoreWebView2.ExecuteScriptAsync(
             "String(!!document.getElementById('mini') && !document.getElementById('mini').hidden)");
-        if (!string.Equals(playing, "\"true\"", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(hasTrack, "\"true\"", StringComparison.OrdinalIgnoreCase))
         {
             System.Windows.MessageBox.Show(this, "Сначала запусти трек — мини-плееру нужно что-то показывать.",
                 "X-player", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        normalWidth = Width;
-        normalHeight = Height;
-        normalLeft = Left;
-        normalTop = Top;
+
         miniMode = true;
-        Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
-        await ApplyMiniPresentationAsync();
-        Width = 440; Height = 86; MinWidth = 440; MaxWidth = 440;
-        MinHeight = 86; MaxHeight = 86;
-        HeaderBar.Visibility = Visibility.Collapsed;
-        HeaderRow.Height = new GridLength(0);
-        WindowStyle = System.Windows.WindowStyle.None;
-        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(137, 153, 162));
-        ResizeMode = ResizeMode.NoResize; Topmost = true;
-        Left = SystemParameters.WorkArea.Right - Width - 18;
-        Top = SystemParameters.WorkArea.Bottom - Height - 18;
-        FolderButton.Visibility = Visibility.Collapsed;
-        MiniButton.Content = "ВЕРНУТЬ ПЛЕЕР";
-        Dispatcher.BeginInvoke(new Action(ApplyRoundedMiniRegion), System.Windows.Threading.DispatcherPriority.Loaded);
+        miniWindow = new MiniPlayerWindow(SendMiniCommand, () => _ = ExitMiniModeAsync());
+        miniWindow.Left = SystemParameters.WorkArea.Right - miniWindow.Width - 18;
+        miniWindow.Top = SystemParameters.WorkArea.Bottom - miniWindow.Height - 18;
+        miniWindow.Closed += (_, _) =>
+        {
+            miniWindow = null;
+            if (miniMode) _ = ExitMiniModeAsync();
+        };
+        miniWindow.Show();
+        Hide();
+
+        miniStateTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(400)
+        };
+        miniStateTimer.Tick += async (_, _) => await UpdateMiniStateAsync();
+        miniStateTimer.Start();
+        await UpdateMiniStateAsync();
+    }
+
+    private void SendMiniCommand(string action)
+    {
+        if (Browser.CoreWebView2 is null) return;
+        string id = action switch
+        {
+            "shuffle" => "shuf",
+            "previous" => "prev",
+            "play" => "pp",
+            "next" => "next",
+            "repeat" => "rep",
+            _ => ""
+        };
+        if (id.Length == 0) return;
+        _ = Browser.CoreWebView2.ExecuteScriptAsync($"document.getElementById('{id}')?.click()");
+    }
+
+    private async Task UpdateMiniStateAsync()
+    {
+        if (!miniMode || miniWindow is null || Browser.CoreWebView2 is null || miniStateUpdatePending) return;
+        miniStateUpdatePending = true;
+        try
+        {
+            const string script = "JSON.stringify({title:curT?.name||'X-player',artist:curT?.artist||'',playing:!au.paused,shuffle:!!shuf,repeat:rep})";
+            string encoded = await Browser.CoreWebView2.ExecuteScriptAsync(script);
+            string? payload = JsonSerializer.Deserialize<string>(encoded);
+            if (string.IsNullOrWhiteSpace(payload)) return;
+            using JsonDocument doc = JsonDocument.Parse(payload);
+            JsonElement state = doc.RootElement;
+            miniWindow?.UpdateState(
+                state.TryGetProperty("title", out var title) ? title.GetString() ?? "X-player" : "X-player",
+                state.TryGetProperty("artist", out var artist) ? artist.GetString() ?? "" : "",
+                state.TryGetProperty("playing", out var playing) && playing.GetBoolean(),
+                state.TryGetProperty("shuffle", out var shuffle) && shuffle.GetBoolean(),
+                state.TryGetProperty("repeat", out var repeat) ? repeat.GetInt32() : 0);
+        }
+        catch (Exception ex) { await LogAsync("MINI STATE ERROR: " + ex.Message); }
+        finally { miniStateUpdatePending = false; }
     }
 
     private async Task ExitMiniModeAsync()
     {
         if (!miniMode) return;
         miniMode = false;
-        Browser.DefaultBackgroundColor = System.Drawing.Color.FromArgb(11, 7, 20);
-        await RemoveMiniPresentationAsync();
-        Topmost = false; ResizeMode = ResizeMode.CanResize;
-        ResetWindowRegion();
-        WindowStyle = System.Windows.WindowStyle.SingleBorderWindow;
-        HeaderBar.Visibility = Visibility.Visible;
-        HeaderRow.Height = new GridLength(42);
-        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(11, 15, 22));
-        MinWidth = 900; MinHeight = 650;
-        MaxWidth = double.PositiveInfinity; MaxHeight = double.PositiveInfinity;
-        Width = normalWidth > 0 ? normalWidth : 1240;
-        Height = normalHeight > 0 ? normalHeight : 800;
-        if (normalWidth > 0) { Left = normalLeft; Top = normalTop; }
-        FolderButton.Visibility = Visibility.Visible;
-        MiniButton.Content = "МИНИ-ПЛЕЕР";
+        miniStateTimer?.Stop();
+        miniStateTimer = null;
+
+        var window = miniWindow;
+        miniWindow = null;
+        if (window is not null && window.IsVisible) window.Close();
+
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+        await Task.CompletedTask;
     }
 
     private void BeginMiniWindowDrag()
