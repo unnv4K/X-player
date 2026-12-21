@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     private MiniPlayerWindow? miniWindow;
     private System.Windows.Threading.DispatcherTimer? miniStateTimer;
     private bool miniStateUpdatePending;
+    private string? miniLastTrackKey;
+    private string? miniCoverData;
     private bool folderPrompted;
     private bool folderDialogOpen;
     private readonly string diagnosticsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "X-player", "diagnostics.log");
@@ -680,6 +682,8 @@ public partial class MainWindow : Window
         }
 
         miniMode = true;
+        miniLastTrackKey = null;
+        miniCoverData = null;
         miniWindow = new MiniPlayerWindow(SendMiniCommand, () => _ = ExitMiniModeAsync());
         miniWindow.Left = SystemParameters.WorkArea.Right - miniWindow.Width - 18;
         miniWindow.Top = SystemParameters.WorkArea.Bottom - miniWindow.Height - 18;
@@ -722,19 +726,26 @@ public partial class MainWindow : Window
         miniStateUpdatePending = true;
         try
         {
-            const string script = "JSON.stringify({title:curT?.name||'X-player',artist:curT?.artist||'',playing:!au.paused,shuffle:!!shuf,repeat:rep,cover:curT?.cover||''})";
+            const string script = "JSON.stringify({title:curT?.name||'X-player',artist:curT?.artist||'',playing:!au.paused,shuffle:!!shuf,repeat:rep,trackKey:String(curT?.id||curT?.fileKey||curT?.name||'')})";
             string encoded = await Browser.CoreWebView2.ExecuteScriptAsync(script);
             string? payload = JsonSerializer.Deserialize<string>(encoded);
             if (string.IsNullOrWhiteSpace(payload)) return;
             using JsonDocument doc = JsonDocument.Parse(payload);
             JsonElement state = doc.RootElement;
+            string trackKey = state.TryGetProperty("trackKey", out var key) ? key.GetString() ?? "" : "";
+            if (!string.Equals(trackKey, miniLastTrackKey, StringComparison.Ordinal))
+            {
+                miniLastTrackKey = trackKey;
+                string coverEncoded = await Browser.CoreWebView2.ExecuteScriptAsync("JSON.stringify(curT?.cover||'')");
+                miniCoverData = JsonSerializer.Deserialize<string>(coverEncoded);
+            }
             miniWindow?.UpdateState(
                 state.TryGetProperty("title", out var title) ? title.GetString() ?? "X-player" : "X-player",
                 state.TryGetProperty("artist", out var artist) ? artist.GetString() ?? "" : "",
                 state.TryGetProperty("playing", out var playing) && playing.GetBoolean(),
                 state.TryGetProperty("shuffle", out var shuffle) && shuffle.GetBoolean(),
                 state.TryGetProperty("repeat", out var repeat) ? repeat.GetInt32() : 0,
-                state.TryGetProperty("cover", out var cover) ? cover.GetString() : null);
+                miniCoverData);
         }
         catch (Exception ex) { await LogAsync("MINI STATE ERROR: " + ex.Message); }
         finally { miniStateUpdatePending = false; }
