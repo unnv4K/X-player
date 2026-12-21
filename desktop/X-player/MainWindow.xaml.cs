@@ -387,7 +387,11 @@ public partial class MainWindow : Window
                 string relative = Path.GetRelativePath(musicRoot, path).Replace('\\', '/');
                 string title = Path.GetFileNameWithoutExtension(path);
                 string artist = "";
-                string album = relative.Contains('/') ? relative[..relative.IndexOf('/')] : "";
+                // Prefer the embedded album tag; if absent, use the immediate
+                // parent folder (supports both Album/track and Artist/Album/track).
+                string album = relative.Contains('/')
+                    ? Path.GetFileName(Path.GetDirectoryName(path)) ?? ""
+                    : "";
                 string cover = "";
                 int duration = 0;
                 bool tagReadOk = true;
@@ -396,7 +400,7 @@ public partial class MainWindow : Window
                     using var file = CreateTagFile(path);
                     if (!string.IsNullOrWhiteSpace(file.Tag.Title)) title = file.Tag.Title;
                     artist = file.Tag.Performers?.FirstOrDefault() ?? "";
-                    if (string.IsNullOrWhiteSpace(album)) album = file.Tag.Album ?? "";
+                    if (!string.IsNullOrWhiteSpace(file.Tag.Album)) album = file.Tag.Album;
                     var picture = file.Tag.Pictures?.FirstOrDefault();
                     if (picture is not null && picture.Data.Count > 0)
                         cover = "data:" + (picture.MimeType ?? "image/jpeg") + ";base64," +
