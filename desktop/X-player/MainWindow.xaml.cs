@@ -165,7 +165,9 @@ public partial class MainWindow : Window
             style.textContent = [
               "html, body { min-height:100%; }",
               "body { background:#090d14 !important; }",
-              "#app { width:min(100%,1180px) !important; max-width:1180px !important; padding:22px 26px !important; gap:16px !important; }",
+              "#app { width:calc(100% - 48px) !important; max-width:1320px !important; margin:0 auto !important; padding:24px 30px !important; gap:18px !important; }",
+              "#pager { width:100% !important; min-width:0 !important; }",
+              ".top { justify-content:flex-end !important; } .top h1 { display:none !important; }",
               ".top { padding:8px 4px 14px; border-bottom:1px solid #ffffff16; }",
               ".top h1 { font-size:25px !important; letter-spacing:-.6px !important; }",
               ".card { border-radius:18px !important; background:linear-gradient(145deg,#172131ee,#101722ee) !important; border-color:#ffffff18 !important; }",
@@ -177,7 +179,7 @@ public partial class MainWindow : Window
               "#rain { opacity:.58; }",
               "@media (min-width:1000px) { #app { min-height:100vh; } .pg { gap:16px; } .card { padding:18px 20px; } }",
               "#list, #list2 { overscroll-behavior:contain; }"
-            ].join("\\n");
+            ].join("\n");
             style.textContent += [
               ":root { --bg:#151a1e !important; --card:rgba(105,119,128,.34) !important; --ac:#d8e0e5 !important; --ac2:#8797a0 !important; --tx:#f4f7f8 !important; --mu:#b5c0c6 !important; --ln:rgba(235,243,247,.25) !important; }",
               "html,body { background:#151a1e !important; color:#f1f5f7 !important; }",
@@ -213,7 +215,7 @@ public partial class MainWindow : Window
               "#shuf.on::after,#mshuf.on::after { content:attr(data-mode); position:absolute;right:-5px;bottom:-5px;min-width:17px;height:15px;padding:0 3px;border-radius:8px;background:#dce3e7;color:#15191c;font-size:8px;font-weight:800;line-height:15px;text-align:center;letter-spacing:-.3px; }",
               "#shuf,#mshuf,#rep,#mrep { position:relative !important; }",
               "#rep.on::after,#mrep.on::after { content:attr(data-mode); position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dce3e7;color:#15191c;font-size:8px;font-weight:800;line-height:15px;text-align:center;letter-spacing:-.3px; }"
-            ].join("\\n");
+            ].join("\n");
             document.head.appendChild(style);
           }
           document.title = 'X-player';
@@ -245,22 +247,22 @@ public partial class MainWindow : Window
               "body:before,.top,.brand,.app-title { display:none !important; }",
               "#mini { display:flex !important; position:relative !important; inset:auto !important; flex:1 !important; width:100% !important; height:100% !important; min-width:0 !important; margin:0 !important; padding:4px 5px !important; gap:2px !important; border-radius:999px !important; border:1px solid rgba(255,255,255,.94) !important; outline:1px solid rgba(207,222,230,.38) !important; background:linear-gradient(145deg,rgba(250,253,254,.82),rgba(184,201,210,.56)) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(105,126,137,.12),0 0 0 1px rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.18) !important; backdrop-filter:blur(36px) saturate(190%) !important; -webkit-backdrop-filter:blur(36px) saturate(190%) !important; animation:none !important; overflow:hidden !important; color:#20272b !important; }",
               "#mini[hidden] { display:none !important; }",
-              "#mini #mview { flex:1 1 auto !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
+              "#mini #mview { flex:1 1 190px !important; min-width:0 !important; height:100% !important; overflow:hidden !important; }",
               "#mini #mtrack { width:100% !important; transform:none !important; height:100% !important; }",
               "#mini .mc:first-child,#mini .mc:last-child { display:none !important; }",
               "#mini .mc:nth-child(2) { width:100% !important; padding:0 !important; gap:5px !important; }",
-              "#mini .th { width:30px !important; height:30px !important; flex:0 0 30px !important; border-radius:12px !important; }",
+              "#mini .th { width:34px !important; height:34px !important; flex:0 0 34px !important; border-radius:12px !important; }",
               "#mini .nm { min-width:0 !important; }",
-              "#mini .n { color:#20272b !important; font-size:9px !important; line-height:1.15 !important; font-weight:750 !important; max-width:68px !important; }",
-              "#mini .ar { color:#536068 !important; font-size:7px !important; line-height:1.15 !important; max-width:68px !important; }",
+              "#mini .n { color:#20272b !important; font-size:10px !important; line-height:1.15 !important; font-weight:750 !important; max-width:138px !important; }",
+              "#mini .ar { color:#536068 !important; font-size:8px !important; line-height:1.15 !important; max-width:138px !important; }",
               "#mini #meq { margin-top:1px !important; transform:scale(.72); transform-origin:left center; }",
               "#mini #meq i { background:#48555d !important; }",
-              "#mini button { flex:0 0 18px !important; width:18px !important; height:18px !important; min-width:18px !important; min-height:18px !important; padding:2px !important; border-radius:50% !important; border:1px solid rgba(255,255,255,.82) !important; background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(164,183,193,.38)) !important; color:#29343a !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 5px rgba(42,52,59,.12) !important; }",
-              "#mini #mpp { flex-basis:24px !important; width:24px !important; height:24px !important; min-width:24px !important; min-height:24px !important; background:linear-gradient(145deg,#46545c,#20282d) !important; color:#f5f7f8 !important; border-color:rgba(255,255,255,.76) !important; }",
+              "#mini button { flex:0 0 22px !important; width:22px !important; height:22px !important; min-width:22px !important; min-height:22px !important; padding:3px !important; border-radius:50% !important; border:1px solid rgba(255,255,255,.82) !important; background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(164,183,193,.38)) !important; color:#29343a !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 5px rgba(42,52,59,.12) !important; }",
+              "#mini #mpp { flex-basis:28px !important; width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; background:linear-gradient(145deg,#46545c,#20282d) !important; color:#f5f7f8 !important; border-color:rgba(255,255,255,.76) !important; }",
               "#mini button.on { color:#172026 !important; border-color:rgba(255,255,255,.94) !important; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(190,207,216,.78)) !important; box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(232,243,248,.38),0 3px 8px rgba(0,0,0,.12) !important; }",
-              "#mini #mrestore { flex-basis:18px !important;width:18px !important;min-width:18px !important;height:18px !important;min-height:18px !important;font-size:14px !important;font-weight:800 !important;color:#28343a !important; }",
+              "#mini #mrestore { flex-basis:22px !important;width:22px !important;min-width:22px !important;height:22px !important;min-height:22px !important;font-size:14px !important;font-weight:800 !important;color:#28343a !important; }",
               "#mini #mp { top:auto !important; bottom:0 !important; left:14px !important; right:14px !important; width:auto !important; height:2px !important; opacity:.8 !important; background:linear-gradient(90deg,#52616a,#dce5e9) !important; border-radius:999px !important; }"
-            ].join("\\n");
+            ].join("\n");
             document.head.appendChild(style);
             const mini = document.getElementById('mini');
             if (mini) {
@@ -684,12 +686,12 @@ public partial class MainWindow : Window
         miniMode = true;
         Browser.DefaultBackgroundColor = System.Drawing.Color.Transparent;
         await ApplyMiniPresentationAsync();
-        Width = 360; Height = 78; MinWidth = 360; MaxWidth = 360;
-        MinHeight = 78; MaxHeight = 78;
+        Width = 440; Height = 86; MinWidth = 440; MaxWidth = 440;
+        MinHeight = 86; MaxHeight = 86;
         HeaderBar.Visibility = Visibility.Collapsed;
         HeaderRow.Height = new GridLength(0);
         WindowStyle = System.Windows.WindowStyle.None;
-        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(17, 19, 21));
+        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(137, 153, 162));
         ResizeMode = ResizeMode.NoResize; Topmost = true;
         Left = SystemParameters.WorkArea.Right - Width - 18;
         Top = SystemParameters.WorkArea.Bottom - Height - 18;
