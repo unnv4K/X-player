@@ -1263,7 +1263,7 @@ function renderS(){
  if(grouped&&grp!==null){base=full0.filter(t=>gKey(t)===grp);
   const t=document.createElement('b');t.textContent=grpName;
   h.append(ibtn('back',()=>navS(-1,()=>{grp=null;qReset()})),t,
-   ibtn('shuffle',()=>{const x=listS();if(!x.length)return;shuf=true;$('#shuf').classList.add('on');play(x[Math.floor(Math.random()*x.length)],x)}),
+   ibtn('shuffle',()=>{const x=listS();if(!x.length)return;shuf=true;syncPlaybackModes();play(x[Math.floor(Math.random()*x.length)],x)}),
    ibtn('play',()=>{const x=listS();if(x.length)play(x[0],x)}))}
  const list=flt(base,query);
  $('#cnt').textContent=query.trim()?'Найдено: '+list.length+' из '+base.length:'Треков: '+list.length;
@@ -1386,7 +1386,7 @@ function renderP(){
  h.append(back,...(cvr?[cvr]:[]),t,
   ...(openId!=='top'&&openId!=='hist'?[ibtn('plus',()=>openPick(openId))]:[]),
   ...(cp?[ibtn('sort',e=>openPlSort(e.currentTarget,cp))]:[]),
-  ibtn('shuffle',()=>{const x=listP();if(!x.length)return;shuf=true;$('#shuf').classList.add('on');play(x[Math.floor(Math.random()*x.length)],x)}),
+  ibtn('shuffle',()=>{const x=listP();if(!x.length)return;shuf=true;syncPlaybackModes();play(x[Math.floor(Math.random()*x.length)],x)}),
   ibtn('play',()=>{const x=listP();if(x.length)play(x[0],x)}));
  const full=listFor(openId),list=flt(full,query2);
  $('#cnt2').textContent=query2.trim()?'Найдено: '+list.length+' из '+full.length:'Треков: '+list.length;
