@@ -726,7 +726,7 @@ public partial class MainWindow : Window
         miniStateUpdatePending = true;
         try
         {
-            const string script = "JSON.stringify({title:curT?.name||'X-player',artist:curT?.artist||'',playing:!au.paused,shuffle:!!shuf,repeat:rep})";
+            const string script = "JSON.stringify({title:curT?.name||'X-player',artist:curT?.artist||'',playing:!au.paused,shuffle:!!shuf,repeat:rep,cover:curT?.cover||''})";
             string encoded = await Browser.CoreWebView2.ExecuteScriptAsync(script);
             string? payload = JsonSerializer.Deserialize<string>(encoded);
             if (string.IsNullOrWhiteSpace(payload)) return;
@@ -737,7 +737,8 @@ public partial class MainWindow : Window
                 state.TryGetProperty("artist", out var artist) ? artist.GetString() ?? "" : "",
                 state.TryGetProperty("playing", out var playing) && playing.GetBoolean(),
                 state.TryGetProperty("shuffle", out var shuffle) && shuffle.GetBoolean(),
-                state.TryGetProperty("repeat", out var repeat) ? repeat.GetInt32() : 0);
+                state.TryGetProperty("repeat", out var repeat) ? repeat.GetInt32() : 0,
+                state.TryGetProperty("cover", out var cover) ? cover.GetString() : null);
         }
         catch (Exception ex) { await LogAsync("MINI STATE ERROR: " + ex.Message); }
         finally { miniStateUpdatePending = false; }
