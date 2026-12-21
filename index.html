@@ -1892,7 +1892,7 @@ async function importFolderIndex(data){
   try{
    let t=tracks.find(x=>x.fileKey===item.fileKey);
    const sameFile=!!(t&&t.folderManaged&&t.folderRoot===root&&t.blob&&
-    Number(t.fileSize)===Number(item.size)&&Number(t.fileModifiedUtcTicks)===Number(item.lastWriteUtcTicks));
+    Number(t.fileSize)===Number(item.size)&&String(t.fileModifiedUtcTicks)===String(item.lastWriteUtcTicks));
    if(sameFile){
     let changed=false;
     if(item.tagReadOk!==false){
